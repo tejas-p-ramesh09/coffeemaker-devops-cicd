@@ -10,6 +10,11 @@ app.use(express.json());
 app.use(express.static('public'));
 module.exports = app;
 
+// Health check endpoint for deployment verification
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 // Endpoint to fetch available coffees
 app.get('/coffees', (req, res) => {
 	res.json(coffees);
