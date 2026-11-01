@@ -8,6 +8,15 @@ const app = require('../app'); // path to your app.js file
 const expect = chai.expect;
 
 describe('Coffee Delivery Service API', () => {
+	describe('GET /health', () => {
+    it('should return HTTP 200 with healthy status', async () => {
+        const res = await request(app).get('/health');
+
+        expect(res.status).to.equal(200);
+        expect(res.body).to.deep.equal({ status: 'ok' });
+    			});
+		});
+		
 	describe('GET /coffees', () => {
 		it('should return a list of available coffees', (done) => {
 			request(app)
