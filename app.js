@@ -4,11 +4,15 @@ const express = require('express');
 const { coffees, orders } = require('./data');
 
 const app = express();
-const PORT = 3000;
 
 app.use(express.json());
 app.use(express.static('public'));
 module.exports = app;
+
+// Health check endpoint for deployment verification
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
 
 // Endpoint to fetch available coffees
 app.get('/coffees', (req, res) => {
@@ -40,8 +44,4 @@ app.post('/order', (req, res) => {
 // Endpoint to fetch all orders
 app.get('/orders', (req, res) => {
 	res.json(orders);
-});
-
-app.listen(PORT, () => {
-	console.log(`Server started on http://localhost:${PORT}`);
 });

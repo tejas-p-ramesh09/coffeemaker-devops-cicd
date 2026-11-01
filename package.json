@@ -4,8 +4,8 @@
   "description": "A simple coffee delivery service API",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js",
-    "test": "jest --forceExit",
+    "start": "node server.js",
+    "test": "jest",
     "lint": "eslint ."
   },
   "dependencies": {
