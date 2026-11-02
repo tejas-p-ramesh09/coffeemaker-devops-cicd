@@ -1,0 +1,41 @@
+{
+  "root": true,
+  "env": {
+    "node": true,
+    "es2021": true
+  },
+  "parserOptions": {
+    "ecmaVersion": 2021,
+    "sourceType": "script"
+  },
+  "extends": [
+    "eslint:recommended",
+    "plugin:security/recommended",
+    "plugin:sonarjs/recommended"
+  ],
+  "plugins": [
+    "security",
+    "sonarjs",
+    "no-unsanitized",
+    "xss"
+  ],
+  "rules": {
+    "no-unused-vars": "warn"
+  },
+  "overrides": [
+    {
+      "files": ["test/**/*.js", "**/*.test.js"],
+      "env": { "jest": true, "mocha": true }
+    },
+    {
+      "files": ["public/**/*.js"],
+      "env": { "browser": true, "node": false },
+      "globals": { "axios": "readonly" },
+      "rules": {
+        "no-unsanitized/method": "error",
+        "no-unsanitized/property": "error"
+      }
+    }
+  ],
+  "ignorePatterns": ["node_modules/", "coverage/"]
+}
