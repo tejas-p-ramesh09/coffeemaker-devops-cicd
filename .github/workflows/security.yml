@@ -34,6 +34,13 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
+      # The runner has no system Node on PATH, and the threshold step below is a
+      # Node script. Without this the step dies with "node: command not found".
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
