@@ -1,0 +1,8 @@
+name: CoffeeMaker CodeQL config
+
+queries:
+  - uses: security-extended
+
+paths-ignore:
+  - node_modules
+  - coverage
