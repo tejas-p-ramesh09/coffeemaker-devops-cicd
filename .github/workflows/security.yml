@@ -49,14 +49,18 @@ jobs:
       - name: Enforce CodeQL severity threshold
         run: node .github/scripts/check-codeql-sarif.js codeql-results
 
+      # Reports are a convenience, not a gate. The account's Actions artifact
+      # storage quota is currently exhausted, and a storage problem must never
+      # turn a passing security scan into a red build.
       - name: Upload CodeQL results
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: codeql-sarif
           path: codeql-results
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
   dependency-audit:
     name: Dependency Audit (SCA)
@@ -95,12 +99,13 @@ jobs:
 
       - name: Upload audit reports
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: npm-audit-reports
           path: audit-reports
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
   image-scan:
     name: Container & Secret Scan
@@ -177,12 +182,13 @@ jobs:
 
       - name: Upload Trivy reports
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: trivy-reports
           path: trivy-reports
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
       - name: Clean up scan image
         if: always()

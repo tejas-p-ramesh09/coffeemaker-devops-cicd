@@ -159,9 +159,16 @@ exist yet — the first person who needs one creates it.
 
 - **No GitHub Advanced Security.** Findings are not centralised in the Security
   tab, there is no alert history, and no automatic dismissal tracking. Reports
-  are kept as workflow artifacts for 14 days instead. If the repository is ever
+  are kept as workflow artifacts for 7 days instead. If the repository is ever
   made public, code scanning becomes free and we should switch CodeQL back to
   uploading SARIF and let GitHub own the gate.
+- **Artifact storage quota is exhausted.** The account is over its Actions
+  artifact storage limit, so report uploads currently fail with
+  `Failed to CreateArtifact: Artifact storage quota has been hit`. Every upload
+  step is marked `continue-on-error`, so this does not fail a security job — but
+  it does mean the reports are only visible in the job logs until somebody
+  clears old artifacts. The scan results themselves are printed to the log in
+  full, so nothing is lost, only less convenient.
 - **Single self-hosted runner.** All three jobs target `self-hosted`, matching
   the rest of our pipeline. They queue behind each other rather than running in
   parallel, and nothing runs while the runner is offline. Moving the CodeQL and
