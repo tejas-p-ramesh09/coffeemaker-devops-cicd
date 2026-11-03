@@ -8,7 +8,11 @@ ENV PORT=3000
 
 COPY package.json package-lock.json ./
 
-RUN npm ci --omit=dev && npm cache clean --force
+# npm is not needed at runtime, and the copy bundled in the base image is the
+# only source of high-severity CVEs in the final image. Dropping it keeps the
+# Trivy gate clean and removes a package manager from the running container.
+RUN npm ci --omit=dev && npm cache clean --force \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --chown=node:node . .
 

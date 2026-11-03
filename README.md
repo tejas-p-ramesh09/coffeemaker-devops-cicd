@@ -90,8 +90,17 @@ docker stop coffeemaker-test
 docker rm coffeemaker-test
 ```
 
-The image uses Node.js 22, installs production dependencies only, runs as a non-root user, and includes a Docker health check using `/health`.
+The image uses Node.js 22, installs production dependencies only, runs as a non-root user, ships without a package manager, and includes a Docker health check using `/health`.
 
 Note: Orders are stored in memory and are lost when the container is recreated.
+
+## Security scanning
+
+Every pull request into `dev` or `main` runs CodeQL static analysis, an `npm audit`
+dependency audit, and a Trivy scan of the container image and the repository.
+
+See [docs/security-gates.md](docs/security-gates.md) for the severity thresholds
+that block a merge, how to reproduce each check locally, and the process for
+requesting an exception.
 
 
