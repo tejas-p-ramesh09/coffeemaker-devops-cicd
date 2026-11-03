@@ -1,0 +1,18 @@
+# Normalize line endings: LF in the repo for all text files.
+# Prevents recurring CRLF/LF whole-file diffs on Windows checkouts.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell scripts must be LF (run in Linux containers / the runner)
+*.sh text eol=lf
+
+# Binary files git should never touch
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
