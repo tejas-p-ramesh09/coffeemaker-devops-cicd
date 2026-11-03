@@ -1,0 +1,39 @@
+name: Docker Publish
+
+# Build the container image and push it to Docker Hub.
+# Runs when code lands on main (publishes the merged image) and on manual dispatch.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: coffee-delivery-service
+
+jobs:
+  build-and-push:
+    name: Build & Push Image
+    runs-on: self-hosted
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ vars.DOCKERHUB_USERNAME }}" --password-stdin
+
+      - name: Build image (tagged with commit SHA and latest)
+        run: |
+          docker build \
+            -t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${{ github.sha }}" \
+            -t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:latest" \
+            .
+
+      - name: Push image
+        run: |
+          docker push "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${{ github.sha }}"
+          docker push "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:latest"
+
+      - name: Log out of Docker Hub
+        if: always()
+        run: docker logout
