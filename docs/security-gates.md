@@ -146,6 +146,42 @@ docker run --rm -v /tmp:/scan aquasec/trivy:0.76.1 \
 CodeQL is impractical to run locally because of the size of the query bundle;
 rely on the PR run for that one.
 
+## Verifying the CodeQL gate
+
+Because GitHub is not enforcing the CodeQL threshold for us, the script that
+does enforce it is itself covered by tests in
+[`test/codeql-gate.test.js`](../test/codeql-gate.test.js). They run as part of
+`npm test`, so the CI job already gates on them.
+
+Each test writes a SARIF fixture shaped like real CodeQL output — rules on
+`tool.driver.rules` carrying `security-severity`, results referencing them by
+`ruleId` — then runs the gate as a subprocess and asserts on its exit code.
+
+| Case | Expected | Why it matters |
+| --- | --- | --- |
+| `js/command-line-injection` at 9.8 | exit 1 | The gate must block a real high finding |
+| `js/incomplete-sanitization` at 5.0 | exit 0 | Medium findings are advisory, not blocking |
+| No SARIF file present | exit 1 | Fail closed when analysis produced nothing |
+| `js/missing-rate-limiting` at exactly 7.0 | exit 1 | Policy is "at or above 7.0", so the boundary blocks |
+
+Current result:
+
+```
+PASS test/codeql-gate.test.js
+  ✓ fails on a high-severity finding
+  ✓ passes when findings are below the threshold
+  ✓ fails when no SARIF results are present
+  ✓ fails on a finding exactly at the threshold
+PASS test/app.test.js
+Tests: 9 passed, 9 total
+```
+
+The third case is the one worth keeping. A gate that silently passes everything
+produces output indistinguishable from a gate that works, and that is exactly
+what happened once already: the threshold step was skipped because the analyze
+step had failed, and the job still reported green. That is why the step now runs
+with `if: always()` and why the missing-SARIF case is asserted.
+
 ## Exceptions
 
 Suppressing a finding is allowed, but it has to be visible and temporary.
@@ -179,11 +215,15 @@ exist yet — the first person who needs one creates it.
   it does mean the reports are only visible in the job logs until somebody
   clears old artifacts. The scan results themselves are printed to the log in
   full, so nothing is lost, only less convenient.
-- **Single self-hosted runner.** All three jobs target `self-hosted`, matching
-  the rest of our pipeline. They queue behind each other rather than running in
-  parallel, and nothing runs while the runner is offline. Moving the CodeQL and
-  audit jobs to `ubuntu-latest` would fix both problems at the cost of billed
-  Actions minutes; that is a team decision we have not made yet.
+- **Single self-hosted runner.** All three jobs target `self-hosted`. They queue
+  behind each other rather than running in parallel, and nothing runs while the
+  runner is offline. GitHub-hosted runners are disabled on this repository, so
+  `ubuntu-latest` is not an option; the fix is registering a second self-hosted
+  runner so jobs can parallelize.
+- **The CodeQL job needs its own `actions/setup-node`.** The runner has no
+  system Node on `PATH`, and `codeql-action` keeps its bundled Node internal
+  rather than exposing it to `run:` steps, so the threshold script fails with
+  exit 127 without it.
 - **The gate is only advisory until branch protection requires it.** Until
   `Security / CodeQL (SAST)`, `Security / Dependency Audit (SCA)`, and
   `Security / Container & Secret Scan` are added to the required status checks

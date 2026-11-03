@@ -197,6 +197,10 @@ jobs:
             --format json \
             --output /scan/trivy-image-report.json || true
 
+      - name: Remove image archive before upload
+        if: always()
+        run: rm -f "$PWD/trivy-reports/image.tar"
+
       - name: Upload Trivy reports
         if: always()
         continue-on-error: true
@@ -209,6 +213,4 @@ jobs:
 
       - name: Clean up scan image
         if: always()
-        run: |
-          rm -f "$PWD/trivy-reports/image.tar"
-          docker rmi -f "$IMAGE_REF" || true
+        run: docker rmi -f "$IMAGE_REF" || true
