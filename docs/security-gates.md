@@ -53,6 +53,16 @@ gate for us. The workflow writes SARIF to disk and
 applies the threshold. The threshold is overridable with the
 `CODEQL_FAIL_THRESHOLD` environment variable if we ever need to tighten it.
 
+Two things about this job are easy to break, so they are worth knowing:
+
+- The workflow must grant `actions: read`. `github/codeql-action` reads its own
+  workflow run, and narrowing `permissions` to just `contents: read` makes the
+  analyze step fail with `Resource not accessible by integration`.
+- The threshold step runs with `if: always()`. If analysis fails for an
+  infrastructure reason, the gate must still run and find no SARIF, which fails
+  the job. The alternative is worse: the step gets skipped and the job reports
+  a green security check that never actually evaluated anything.
+
 ### Dependency audit
 
 | Condition | Result |

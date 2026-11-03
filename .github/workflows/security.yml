@@ -16,6 +16,10 @@ on:
 
 permissions:
   contents: read
+  # github/codeql-action reads its own workflow run; without actions:read the
+  # analyze step fails with "Resource not accessible by integration".
+  actions: read
+  security-events: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -45,8 +49,14 @@ jobs:
           category: /language:javascript-typescript
           output: codeql-results
           upload: never
+          # Database upload also needs code scanning, so skip the pointless call.
+          upload-database: false
 
+      # always() so that an infrastructure failure in Analyze cannot silently
+      # skip the gate. If the SARIF is missing the script exits non-zero, which
+      # means we fail closed rather than reporting a green security check.
       - name: Enforce CodeQL severity threshold
+        if: always()
         run: node .github/scripts/check-codeql-sarif.js codeql-results
 
       # Reports are a convenience, not a gate. The account's Actions artifact
