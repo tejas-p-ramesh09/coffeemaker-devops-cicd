@@ -1,9 +1,8 @@
-
 ---
 # Docker Hub image
 coffeemaker_image_repository: "jmuthuk/coffee-delivery-service"
 
-# Must be supplied when deploying; use a commit SHA tag or digest
+# Must be supplied when deploying; use a published commit SHA tag
 coffeemaker_image_tag: ""
 
 # Staging container configuration

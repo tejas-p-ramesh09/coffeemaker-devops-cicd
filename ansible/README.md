@@ -1,4 +1,3 @@
-
 # CoffeeMaker Staging Deployment
 
 This directory contains the Ansible configuration used to deploy CoffeeMaker to a staging VM.
