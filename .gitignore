@@ -19,3 +19,7 @@ npm-debug.log*
 
 # Editor settings
 .vscode/
+
+# Ansible local configuration
+ansible/inventory/staging.ini
+ansible/*.retry

@@ -1,0 +1,9 @@
+---
+- name: Deploy CoffeeMaker to staging
+  hosts: staging
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Verify staging host connectivity
+      ansible.builtin.ping:
