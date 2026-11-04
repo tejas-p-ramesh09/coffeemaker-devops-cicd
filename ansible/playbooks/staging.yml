@@ -1,0 +1,93 @@
+---
+- name: Deploy CoffeeMaker to staging
+  hosts: staging
+  become: false
+  gather_facts: true
+
+  tasks:
+    - name: Require a specific image version
+      ansible.builtin.assert:
+        that:
+          - coffeemaker_image_tag | length > 0
+          - coffeemaker_image_tag != 'latest'
+        fail_msg: "Provide a specific Docker image tag using -e coffeemaker_image_tag=<tag>"
+
+    - name: Pull the CoffeeMaker image
+      community.docker.docker_image_pull:
+        name: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        pull: not_present
+
+    - name: Start the CoffeeMaker staging container
+      community.docker.docker_container:
+        name: "{{ coffeemaker_container_name }}"
+        image: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        state: started
+        restart_policy: unless-stopped
+        pull: never
+        published_ports:
+          - "{{ coffeemaker_host_port }}:{{ coffeemaker_container_port }}"
+
+    - name: Wait for CoffeeMaker health endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ coffeemaker_host_port }}{{ coffeemaker_health_path }}"
+        method: GET
+        status_code: 200
+        return_content: true
+      register: coffeemaker_health
+      retries: "{{ coffeemaker_health_retries }}"
+      delay: "{{ coffeemaker_health_delay }}"
+      until: >
+        coffeemaker_health.status == 200 and
+        (coffeemaker_health.json | default({})).status | default('') == 'ok'
+
+    - name: Fetch available coffees
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ coffeemaker_host_port }}/coffees"
+        method: GET
+        status_code: 200
+        return_content: true
+      register: coffeemaker_coffees
+
+    - name: Verify the coffee menu is not empty
+      ansible.builtin.assert:
+        that:
+          - coffeemaker_coffees.json is sequence
+          - coffeemaker_coffees.json | length > 0
+          - coffeemaker_coffees.json[0].id is defined
+        fail_msg: "CoffeeMaker returned an invalid or empty coffee menu"
+
+    - name: Submit a test coffee order
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ coffeemaker_host_port }}/order"
+        method: POST
+        body_format: json
+        body:
+          coffeeId: "{{ coffeemaker_coffees.json[0].id }}"
+          quantity: 1
+        status_code: 201
+        return_content: true
+      register: coffeemaker_test_order
+
+    - name: Verify the submitted order
+      ansible.builtin.assert:
+        that:
+          - coffeemaker_test_order.json.orderId is defined
+          - coffeemaker_test_order.json.coffeeName == coffeemaker_coffees.json[0].name
+          - coffeemaker_test_order.json.quantity | int == 1
+        fail_msg: "CoffeeMaker returned an unexpected order response"
+
+    - name: Fetch submitted orders
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ coffeemaker_host_port }}/orders"
+        method: GET
+        status_code: 200
+        return_content: true
+      register: coffeemaker_orders
+
+    - name: Verify the test order appears in the order list
+      ansible.builtin.assert:
+        that:
+          - coffeemaker_orders.json is sequence
+          - coffeemaker_test_order.json.orderId in
+            (coffeemaker_orders.json | map(attribute='orderId') | list)
+        fail_msg: "Submitted test order was not found in /orders"
