@@ -1,0 +1,2 @@
+[staging]
+coffeemaker-staging ansible_host=YOUR_VM_IP ansible_user=YOUR_VM_USERNAME
