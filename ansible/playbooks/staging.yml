@@ -1,9 +1,41 @@
 ---
 - name: Deploy CoffeeMaker to staging
   hosts: staging
-  become: true
+  become: false
   gather_facts: true
 
   tasks:
-    - name: Verify staging host connectivity
-      ansible.builtin.ping:
+    - name: Require a specific image version
+      ansible.builtin.assert:
+        that:
+          - coffeemaker_image_tag | length > 0
+          - coffeemaker_image_tag != 'latest'
+        fail_msg: "Provide a specific Docker image tag using -e coffeemaker_image_tag=<tag>"
+
+    - name: Pull the CoffeeMaker image
+      community.docker.docker_image_pull:
+        name: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        pull: not_present
+
+    - name: Start the CoffeeMaker staging container
+      community.docker.docker_container:
+        name: "{{ coffeemaker_container_name }}"
+        image: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        state: started
+        restart_policy: unless-stopped
+        pull: never
+        published_ports:
+          - "{{ coffeemaker_host_port }}:{{ coffeemaker_container_port }}"
+
+    - name: Wait for CoffeeMaker health endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ coffeemaker_host_port }}{{ coffeemaker_health_path }}"
+        method: GET
+        status_code: 200
+        return_content: true
+      register: coffeemaker_health
+      retries: "{{ coffeemaker_health_retries }}"
+      delay: "{{ coffeemaker_health_delay }}"
+      until: >
+        coffeemaker_health.status == 200 and
+        (coffeemaker_health.json | default({})).status | default('') == 'ok'
