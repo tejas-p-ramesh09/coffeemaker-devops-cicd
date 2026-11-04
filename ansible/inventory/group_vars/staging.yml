@@ -1,0 +1,17 @@
+
+---
+# Docker Hub image
+coffeemaker_image_repository: "jmuthuk/coffee-delivery-service"
+
+# Must be supplied when deploying; use a commit SHA tag or digest
+coffeemaker_image_tag: ""
+
+# Staging container configuration
+coffeemaker_container_name: "coffeemaker-staging"
+coffeemaker_host_port: 3000
+coffeemaker_container_port: 3000
+
+# Application validation
+coffeemaker_health_path: "/health"
+coffeemaker_health_retries: 10
+coffeemaker_health_delay: 3
