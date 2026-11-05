@@ -215,11 +215,17 @@ exist yet — the first person who needs one creates it.
   it does mean the reports are only visible in the job logs until somebody
   clears old artifacts. The scan results themselves are printed to the log in
   full, so nothing is lost, only less convenient.
-- **Single self-hosted runner.** All three jobs target `self-hosted`. They queue
-  behind each other rather than running in parallel, and nothing runs while the
-  runner is offline. GitHub-hosted runners are disabled on this repository, so
-  `ubuntu-latest` is not an option; the fix is registering a second self-hosted
-  runner so jobs can parallelize.
+- **Runner targeting is too broad.** All three jobs target plain `self-hosted`,
+  and a second self-hosted runner now exists on the staging Ubuntu VM. Because
+  `self-hosted` matches any registered runner, a CI or security job can be
+  scheduled onto the staging VM and a staging deployment can land on the build
+  machine. The fix is distinct labels — something like `ci` for the build and
+  scan jobs and `staging` for deployments — so each workflow pins the runner it
+  actually needs. The workflow changes are tracked in #24; until then, treat the
+  runner a job lands on as non-deterministic.
+
+  GitHub-hosted runners are disabled on this repository, so `ubuntu-latest` is
+  not an option for spreading the load.
 - **The CodeQL job needs its own `actions/setup-node`.** The runner has no
   system Node on `PATH`, and `codeql-action` keeps its bundled Node internal
   rather than exposing it to `run:` steps, so the threshold script fails with
