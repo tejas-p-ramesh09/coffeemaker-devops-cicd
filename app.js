@@ -2,10 +2,12 @@
 
 const express = require('express');
 const { coffees, orders } = require('./data');
+const { metricsMiddleware, metricsHandler } = require('./metrics');
 
 const app = express();
 
 app.use(express.json());
+app.use(metricsMiddleware);
 app.use(express.static('public'));
 module.exports = app;
 
@@ -13,6 +15,9 @@ module.exports = app;
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
+
+// Metrics endpoint for Prometheus to scrape
+app.get('/metrics', metricsHandler);
 
 // Endpoint to fetch available coffees
 app.get('/coffees', (req, res) => {
