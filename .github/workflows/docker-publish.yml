@@ -1,10 +1,13 @@
 name: Docker Publish
 
-# Build the container image and push it to Docker Hub.
-# Runs when code lands on main (publishes the merged image) and on manual dispatch.
+# Build and publish the image, then deploy to staging - but ONLY after the
+# Security workflow has passed on main. needs: cannot cross workflow files, so
+# the cross-workflow gate is expressed with workflow_run.
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: ["Security"]      # must match the `name:` in security.yml
+    types: [completed]
+    branches: [main]            # only Security runs whose head branch is main
   workflow_dispatch:
 
 env:
@@ -13,25 +16,35 @@ env:
 jobs:
   build-and-push:
     name: Build & Push Image
+    # Publish only when the triggering Security run succeeded (blocks failure,
+    # cancelled, and skipped), or on a deliberate manual dispatch.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
     runs-on: [self-hosted, coffeemaker-ci]
+    env:
+      # The exact commit Security scanned. Falls back to github.sha for dispatch.
+      IMAGE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
     steps:
-      - name: Check out code
+      - name: Check out the scanned commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_SHA }}
 
       - name: Log in to Docker Hub
         run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ vars.DOCKERHUB_USERNAME }}" --password-stdin
 
-      - name: Build image (tagged with commit SHA and latest)
+      - name: Build image (tagged with the scanned SHA and latest)
         run: |
           docker build \
-            -t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${{ github.sha }}" \
+            -t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${IMAGE_SHA}" \
             -t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:latest" \
             .
 
       - name: Push image
         run: |
-          docker push "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${{ github.sha }}"
+          docker push "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${IMAGE_SHA}"
           docker push "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:latest"
 
       - name: Log out of Docker Hub
@@ -40,23 +53,23 @@ jobs:
 
   deploy-staging:
     name: Deploy to Staging
-    needs: build-and-push
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-and-push          # skipped if build-and-push is skipped/failed
     runs-on: [self-hosted, linux, x64, coffeemaker-staging]
     timeout-minutes: 10
-
     permissions:
       contents: read
+    env:
+      IMAGE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
     steps:
-      - name: Check out code
+      - name: Check out the scanned commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_SHA }}
 
       - name: Deploy and verify CoffeeMaker
-        env:
-          IMAGE_TAG: ${{ github.sha }}
         run: |
           "$HOME/coffeemaker-ansible-venv/bin/ansible-playbook" \
             -i ansible/inventory/staging-local.ini \
             ansible/playbooks/staging.yml \
-            -e "coffeemaker_image_tag=$IMAGE_TAG"
+            -e "coffeemaker_image_tag=$IMAGE_SHA"
