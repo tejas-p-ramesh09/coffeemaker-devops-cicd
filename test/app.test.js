@@ -64,4 +64,16 @@ describe('Coffee Delivery Service API', () => {
 				});
 		});
 	});
+
+	describe('GET /metrics', () => {
+		it('should expose Prometheus metrics', (done) => {
+			request(app)
+				.get('/metrics')
+				.end((err, res) => {
+					expect(res.statusCode).to.equal(200);
+					expect(res.text).to.include('http_requests_total');
+					done();
+				});
+		});
+	});
 });
