@@ -5,6 +5,11 @@ node_modules/
 # Test coverage
 coverage/
 
+# Security scan output
+trivy-reports/
+codeql-results/
+audit-reports/
+
 # Logs
 *.log
 npm-debug.log*
