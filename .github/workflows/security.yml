@@ -28,7 +28,7 @@ concurrency:
 jobs:
   codeql:
     name: CodeQL (SAST)
-    runs-on: self-hosted
+    runs-on: [self-hosted, coffeemaker-ci]
 
     steps:
       - name: Check out code
@@ -81,7 +81,7 @@ jobs:
 
   dependency-audit:
     name: Dependency Audit (SCA)
-    runs-on: self-hosted
+    runs-on: [self-hosted, coffeemaker-ci]
 
     steps:
       - name: Check out code
@@ -126,7 +126,7 @@ jobs:
 
   image-scan:
     name: Container & Secret Scan
-    runs-on: self-hosted
+    runs-on: [self-hosted, coffeemaker-ci]
 
     env:
       IMAGE_REF: coffeemaker:scan-${{ github.sha }}
