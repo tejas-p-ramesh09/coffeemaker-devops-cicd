@@ -92,6 +92,95 @@ Running the playbook again with the same image and configuration should not recr
 
 During testing, the deployment tasks completed without changes on a second run.
 
+## GitHub Actions Staging Automation
+
+CoffeeMaker uses dedicated self-hosted GitHub Actions runners for CI and staging deployment.
+
+- `coffeemaker-ci`: Runs CI, security checks, and Docker image publishing.
+- `coffeemaker-staging`: Runs staging deployment and validation on the Ubuntu staging VM.
+
+The staging runner uses the custom label `coffeemaker-staging` so deployment jobs target the correct machine.
+
+### Automated Deployment Flow
+
+The workflow is defined in `.github/workflows/docker-publish.yml`.
+
+1. A push to `main` triggers the Docker publishing workflow.
+2. The `build-and-push` job builds the CoffeeMaker image and publishes it to Docker Hub using the Git commit SHA.
+3. After publishing succeeds, the `deploy-staging` job runs on the dedicated staging runner.
+4. Ansible pulls the SHA-tagged image and deploys it to the staging container.
+5. The playbook runs health and API smoke tests. A failed check causes the deployment job to fail.
+
+The staging deployment job only runs for pushes to `main`. Manually dispatching Docker Publish does not trigger staging deployment.
+
+### Local Ansible Execution
+
+Because the GitHub Actions runner is installed directly on the staging VM, it uses `ansible/inventory/staging-local.ini`.
+
+This inventory uses `ansible_connection=local`, so the deployment does not require an SSH connection from the runner to the same VM.
+
+Ansible is installed in:
+
+`/home/tpavula/coffeemaker-ansible-venv`
+
+The environment includes Ansible, the `community.docker` collection, and the Python `requests` package required by the Docker modules.
+
+The runner executes the playbook using the virtual environment's `ansible-playbook` executable. The VM user must have Docker access without sudo.
+
+The existing `staging.ini` inventory remains available for manual deployment over SSH.
+
+### Runner Service Management
+
+The staging runner is managed by a user-level systemd service.
+
+Check its status:
+
+```bash
+systemctl --user status coffeemaker-runner.service --no-pager
+```
+
+Start the runner:
+
+```bash
+systemctl --user start coffeemaker-runner.service
+```
+
+Stop the runner:
+
+```bash
+systemctl --user stop coffeemaker-runner.service
+```
+
+Check whether the user service can continue running after logout:
+
+```bash
+loginctl show-user tpavula -p Linger
+```
+
+The expected configuration is `Linger=yes`.
+
+The runner must be active and registered with GitHub before it can accept staging deployment jobs.
+
+### Runner Verification
+
+The `.github/workflows/staging-runner-check.yml` workflow provides a manual check of the staging runner's operating system, Docker access, Ansible installation, and `community.docker` collection.
+
+This workflow uses the `coffeemaker-staging` runner label and does not deploy the application.
+
+### Testing Status
+
+The staging VM was tested using local Ansible execution with a published SHA-tagged Docker image.
+
+The playbook completed successfully with `ok=11`, `changed=0`, and `failed=0`. Health and API smoke tests also passed.
+
+Workflow YAML syntax and Git formatting checks passed.
+
+The complete GitHub Actions build, publish, and staging deployment sequence still requires end-to-end validation.
+
 ## Current Scope
 
-This playbook provides staging deployment and validation. Automatic invocation from GitHub Actions, production blue-green deployment, and automated rollback are separate parts of the CI/CD pipeline.
+The staging configuration supports manual deployment over SSH and automated deployment through a dedicated self-hosted GitHub Actions runner.
+
+The automated deployment job has been implemented but still requires end-to-end GitHub Actions validation.
+
+Production blue-green deployment and automated rollback are outside the scope of this staging configuration.

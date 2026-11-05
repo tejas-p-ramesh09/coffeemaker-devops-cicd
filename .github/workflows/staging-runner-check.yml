@@ -1,0 +1,33 @@
+name: Staging Runner Check
+
+# Run manually to verify the dedicated staging runner.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-staging-runner:
+    name: Verify Staging Runner
+    runs-on: [self-hosted, linux, x64, coffeemaker-staging]
+    timeout-minutes: 5
+
+    steps:
+      - name: Verify runner environment
+        run: |
+          echo "Runner: $RUNNER_NAME"
+          echo "OS: $RUNNER_OS"
+          echo "Architecture: $RUNNER_ARCH"
+          uname -a
+
+      - name: Verify Docker access
+        run: |
+          docker version
+          docker info --format '{{.ServerVersion}}'
+
+      - name: Verify Ansible availability
+        run: |
+          "$HOME/coffeemaker-ansible-venv/bin/ansible" --version
+          "$HOME/coffeemaker-ansible-venv/bin/ansible-playbook" --version
+          "$HOME/coffeemaker-ansible-venv/bin/ansible-galaxy" collection list community.docker
