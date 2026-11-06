@@ -1,0 +1,66 @@
+---
+- name: Initialize CoffeeMaker Blue-Green production
+  hosts: production
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Require a specific image version
+      ansible.builtin.assert:
+        that:
+          - coffeemaker_image_tag | length > 0
+          - coffeemaker_image_tag != 'latest'
+        fail_msg: "Provide a specific Docker image tag."
+
+    - name: Create dedicated production Docker network
+      community.docker.docker_network:
+        name: "{{ coffeemaker_production_network }}"
+        state: present
+
+    - name: Pull the CoffeeMaker image
+      community.docker.docker_image_pull:
+        name: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        pull: not_present
+
+    - name: Start the initial Blue container
+      community.docker.docker_container:
+        name: "{{ coffeemaker_blue_container }}"
+        image: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        state: started
+        restart_policy: unless-stopped
+        pull: never
+        networks:
+          - name: "{{ coffeemaker_production_network }}"
+        published_ports: []
+
+    - name: Wait for Blue to become healthy
+      community.docker.docker_container_info:
+        name: "{{ coffeemaker_blue_container }}"
+      register: blue_info
+      retries: "{{ coffeemaker_health_retries }}"
+      delay: "{{ coffeemaker_health_delay }}"
+      until: >-
+        blue_info.exists and
+        (blue_info.container.State.Health.Status | default('')) == 'healthy'
+
+    - name: Verify Blue health using a temporary network client
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - --network
+          - "{{ coffeemaker_production_network }}"
+          - curlimages/curl:8.17.0
+          - --fail
+          - --silent
+          - --show-error
+          - "http://{{ coffeemaker_blue_container }}:{{ coffeemaker_container_port }}{{ coffeemaker_health_path }}"
+      register: blue_health
+      changed_when: false
+
+    - name: Confirm Blue returned healthy application status
+      ansible.builtin.assert:
+        that:
+          - (blue_health.stdout | from_json).status == 'ok'
+        fail_msg: "Blue did not return the expected application health status."
