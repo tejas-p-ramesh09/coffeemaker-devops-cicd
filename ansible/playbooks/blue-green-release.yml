@@ -81,3 +81,49 @@
       until: >-
         inactive_container.exists and
         (inactive_container.container.State.Health.Status | default('')) == 'healthy'
+
+    - name: Verify inactive container health endpoint
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - --network
+          - "{{ coffeemaker_production_network }}"
+          - curlimages/curl:8.17.0
+          - --fail
+          - --silent
+          - --show-error
+          - "http://coffeemaker-{{ inactive_color }}:{{ coffeemaker_container_port }}/health"
+      register: inactive_health
+      changed_when: false
+
+    - name: Assert inactive container health response
+      ansible.builtin.assert:
+        that:
+          - (inactive_health.stdout | from_json).status == 'ok'
+        fail_msg: "Inactive container returned an unexpected health response."
+
+    - name: Fetch coffee menu from inactive container
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - --network
+          - "{{ coffeemaker_production_network }}"
+          - curlimages/curl:8.17.0
+          - --fail
+          - --silent
+          - --show-error
+          - "http://coffeemaker-{{ inactive_color }}:{{ coffeemaker_container_port }}/coffees"
+      register: inactive_coffees
+      changed_when: false
+
+    - name: Validate inactive container coffee menu
+      ansible.builtin.assert:
+        that:
+          - (inactive_coffees.stdout | from_json) is sequence
+          - (inactive_coffees.stdout | from_json) | length > 0
+          - (inactive_coffees.stdout | from_json)[0].id is defined
+        fail_msg: "Inactive container returned an invalid coffee menu."
