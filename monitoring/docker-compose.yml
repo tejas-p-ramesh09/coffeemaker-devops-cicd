@@ -1,0 +1,38 @@
+# Local monitoring stack for CoffeeMaker.
+# Runs the app alongside Prometheus so Prometheus can scrape /metrics.
+#
+#   cd monitoring
+#   docker compose up -d --build
+#
+name: coffeemaker-monitoring
+
+services:
+  coffeemaker:
+    build:
+      context: ..            # repo root, where the Dockerfile lives
+      dockerfile: Dockerfile
+    image: coffee-delivery-service:local
+    container_name: coffeemaker
+    ports:
+      - "3000:3000"          # host access for manual testing / curl
+    environment:
+      - PORT=3000
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.2
+    container_name: prometheus
+    depends_on:
+      - coffeemaker
+    ports:
+      - "9090:9090"          # Prometheus UI: http://localhost:9090
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
