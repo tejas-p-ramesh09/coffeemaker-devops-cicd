@@ -1,0 +1,16 @@
+# Prometheus scrape config for the staging VM.
+# Targets the LIVE CoffeeMaker container via the VM host's published port 3000.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # The live deployed app. The Ansible deploy publishes the container on the VM
+  # host at port 3000 (coffeemaker_host_port), so we scrape it through the host.
+  - job_name: coffeemaker-staging
+    static_configs:
+      - targets: ['host.docker.internal:3000']
