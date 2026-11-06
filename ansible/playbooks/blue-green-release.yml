@@ -1,0 +1,83 @@
+---
+- name: Release CoffeeMaker using Blue-Green deployment
+  hosts: production
+  become: false
+  gather_facts: false
+
+  vars:
+    production_nginx_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/coffeemaker-production/nginx"
+    active_upstream_file: "{{ production_nginx_dir }}/active-upstream.conf"
+
+  tasks:
+    - name: Require a specific release image tag
+      ansible.builtin.assert:
+        that:
+          - coffeemaker_image_tag | length > 0
+          - coffeemaker_image_tag != 'latest'
+        fail_msg: "Provide a specific Docker image tag for this release."
+
+    - name: Read current production upstream
+      ansible.builtin.slurp:
+        src: "{{ active_upstream_file }}"
+      register: current_upstream
+
+    - name: Parse current production backend
+      ansible.builtin.set_fact:
+        current_backend: "{{ current_upstream.content | b64decode | trim }}"
+
+    - name: Validate current production backend
+      ansible.builtin.assert:
+        that:
+          - current_backend in [
+              'server coffeemaker-blue:3000;',
+              'server coffeemaker-green:3000;'
+            ]
+        fail_msg: "Unknown active production backend. Aborting release."
+
+    - name: Determine active and inactive colors
+      ansible.builtin.set_fact:
+        active_color: "{{ 'blue' if current_backend == 'server coffeemaker-blue:3000;' else 'green' }}"
+        inactive_color: "{{ 'green' if current_backend == 'server coffeemaker-blue:3000;' else 'blue' }}"
+
+    - name: Display deployment direction
+      ansible.builtin.debug:
+        msg: "Active={{ active_color }}, deploying next release to={{ inactive_color }}"
+
+    - name: Inspect active production container
+      community.docker.docker_container_info:
+        name: "coffeemaker-{{ active_color }}"
+      register: active_container
+
+    - name: Verify active production container is healthy
+      ansible.builtin.assert:
+        that:
+          - active_container.exists
+          - active_container.container.State.Running | bool
+          - active_container.container.State.Health.Status == 'healthy'
+        fail_msg: "The currently active production container is not healthy. Aborting release."
+
+    - name: Pull the requested release image
+      community.docker.docker_image_pull:
+        name: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        pull: not_present
+
+    - name: Deploy the release to inactive container
+      community.docker.docker_container:
+        name: "coffeemaker-{{ inactive_color }}"
+        image: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        state: started
+        restart_policy: unless-stopped
+        pull: never
+        networks:
+          - name: "{{ coffeemaker_production_network }}"
+        published_ports: []
+
+    - name: Wait for inactive container to become healthy
+      community.docker.docker_container_info:
+        name: "coffeemaker-{{ inactive_color }}"
+      register: inactive_container
+      retries: "{{ coffeemaker_health_retries }}"
+      delay: "{{ coffeemaker_health_delay }}"
+      until: >-
+        inactive_container.exists and
+        (inactive_container.container.State.Health.Status | default('')) == 'healthy'
