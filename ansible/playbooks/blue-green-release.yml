@@ -234,6 +234,11 @@
             switched_backend.status == 200 and
             switched_backend.x_backend_server | default('') == expected_backend_address
 
+        - name: Simulate post-switch failure for rollback testing
+          ansible.builtin.fail:
+            msg: "Intentional post-switch failure to test automatic rollback"
+          when: blue_green_test_rollback | default(false) | bool
+
       rescue:
         - name: Restore previous Nginx upstream
           ansible.builtin.copy:
