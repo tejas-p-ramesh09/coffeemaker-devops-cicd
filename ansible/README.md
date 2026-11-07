@@ -169,18 +169,27 @@ This workflow uses the `coffeemaker-staging` runner label and does not deploy th
 
 ### Testing Status
 
-The staging VM was tested using local Ansible execution with a published SHA-tagged Docker image.
+The staging deployment was successfully verified through GitHub Actions on November 5, 2026, after PR #31 was merged into `main`.
 
-The playbook completed successfully with `ok=11`, `changed=0`, and `failed=0`. Health and API smoke tests also passed.
+The `Docker Publish` workflow completed successfully:
 
-Workflow YAML syntax and Git formatting checks passed.
+- `Build & Push Image`: Passed.
+- `Deploy to Staging`: Passed on the dedicated Ubuntu staging runner.
+- Ansible deployment: `ok=11`, `changed=2`, `failed=0`, `unreachable=0`.
+- Health endpoint and API smoke tests: Passed.
 
-The complete GitHub Actions build, publish, and staging deployment sequence still requires end-to-end validation.
+The deployed container was verified using `docker inspect`. Its image tag matched the Git commit deployed by the workflow:
+
+`jmuthuk/coffee-delivery-service:44838024bb570f78468f4f3b5c3a9d78d226b362`
+
+This confirms that GitHub Actions successfully built and published the image, deployed it through Ansible, and validated the application on staging.
+
+The playbook's failure handling was tested separately by intentionally using an incorrect expected HTTP status. The playbook stopped with a failure as expected. A failed deployment has not yet been tested through GitHub Actions itself.
 
 ## Current Scope
 
 The staging configuration supports manual deployment over SSH and automated deployment through a dedicated self-hosted GitHub Actions runner.
 
-The automated deployment job has been implemented but still requires end-to-end GitHub Actions validation.
+The complete Docker build, publish, staging deployment, and health/API validation workflow has been successfully tested.
 
-Production blue-green deployment and automated rollback are outside the scope of this staging configuration.
+Production blue-green deployment and automated rollback remain outside the scope of this staging configuration.
