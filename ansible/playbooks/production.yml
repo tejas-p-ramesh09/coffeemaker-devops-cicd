@@ -100,4 +100,4 @@
           published_ports: ignore
         volumes:
           - "{{ lookup('ansible.builtin.env', 'HOME') }}/coffeemaker-production/nginx/nginx.conf:/etc/nginx/nginx.conf:ro"
-          - "{{ lookup('ansible.builtin.env', 'HOME') }}/coffeemaker-production/nginx/active-upstream.conf:/etc/nginx/conf.d/active-upstream.conf:ro"
+          - "{{ lookup('ansible.builtin.env', 'HOME') }}/coffeemaker-production/nginx:/etc/nginx/production:ro"
