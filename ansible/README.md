@@ -111,7 +111,7 @@ The workflow is defined in `.github/workflows/docker-publish.yml`.
 4. Ansible pulls the SHA-tagged image and deploys it to the staging container.
 5. The playbook runs health and API smoke tests. A failed check causes the deployment job to fail.
 
-The staging deployment job only runs for pushes to `main`. Manually dispatching Docker Publish does not trigger staging deployment.
+Staging deployment runs after a successful Docker image build and publish. The workflow can be triggered by a successful Security run on `main` or manually through GitHub Actions. Production deployment has additional restrictions and does not run from a manual dispatch.
 
 ### Local Ansible Execution
 
@@ -193,3 +193,11 @@ The staging configuration supports manual deployment over SSH and automated depl
 The complete Docker build, publish, staging deployment, and health/API validation workflow has been successfully tested.
 
 Production blue-green deployment and automated rollback remain outside the scope of this staging configuration.
+
+## Production Blue-Green Deployment
+
+CoffeeMaker also supports Blue-Green production deployment using Docker, Nginx, and Ansible.
+
+The production setup includes health checks, automated traffic switching, and rollback if post-switch verification fails.
+
+See [Blue-Green Production Deployment](../docs/blue-green-deployment.md) for the architecture, deployment instructions, testing results, and GitHub Actions integration.
