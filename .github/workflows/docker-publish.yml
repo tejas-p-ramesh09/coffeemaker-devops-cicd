@@ -73,3 +73,58 @@ jobs:
             -i ansible/inventory/staging-local.ini \
             ansible/playbooks/staging.yml \
             -e "coffeemaker_image_tag=$IMAGE_SHA"
+
+  deploy-production:
+    name: Deploy to Production (Blue-Green)
+    needs: deploy-staging
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: [self-hosted, linux, x64, coffeemaker-staging]
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment: production
+    concurrency:
+      group: coffeemaker-production
+      cancel-in-progress: false
+    env:
+      IMAGE_SHA: ${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: Check out the security-approved commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_SHA }}
+
+      - name: Ensure release is still the latest main commit
+        env:
+          APPROVED_SHA: ${{ env.IMAGE_SHA }}
+        run: |
+          LATEST_SHA="$(git ls-remote origin refs/heads/main | cut -f1)"
+
+          if [ -z "$LATEST_SHA" ]; then
+            echo "Unable to verify the latest main commit."
+            exit 1
+          fi
+
+          if [ "$APPROVED_SHA" != "$LATEST_SHA" ]; then
+            echo "Release blocked: a newer commit exists on main."
+            exit 1
+          fi
+
+          echo "Release matches the latest main commit."
+
+      - name: Deploy using Blue-Green with automatic rollback
+        run: |
+          "$HOME/coffeemaker-ansible-venv/bin/ansible-playbook" \
+            -i ansible/inventory/production-local.ini \
+            ansible/playbooks/blue-green-release.yml \
+            -e "coffeemaker_image_tag=$IMAGE_SHA"
+
+      - name: Verify production health
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8080/health

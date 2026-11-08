@@ -1,0 +1,301 @@
+---
+- name: Release CoffeeMaker using Blue-Green deployment
+  hosts: production
+  become: false
+  gather_facts: false
+
+  vars:
+    production_nginx_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/coffeemaker-production/nginx"
+    active_upstream_file: "{{ production_nginx_dir }}/active-upstream.conf"
+    previous_upstream_file: "{{ production_nginx_dir }}/previous-upstream.conf"
+
+  tasks:
+    - name: Require a specific release image tag
+      ansible.builtin.assert:
+        that:
+          - coffeemaker_image_tag | length > 0
+          - coffeemaker_image_tag != 'latest'
+        fail_msg: "Provide a specific Docker image tag for this release."
+
+    - name: Read current production upstream
+      ansible.builtin.slurp:
+        src: "{{ active_upstream_file }}"
+      register: current_upstream
+
+    - name: Parse current production backend
+      ansible.builtin.set_fact:
+        current_backend: "{{ current_upstream.content | b64decode | trim }}"
+
+    - name: Validate current production backend
+      ansible.builtin.assert:
+        that:
+          - current_backend in [
+              'server coffeemaker-blue:3000;',
+              'server coffeemaker-green:3000;'
+            ]
+        fail_msg: "Unknown active production backend. Aborting release."
+
+    - name: Determine active and inactive colors
+      ansible.builtin.set_fact:
+        active_color: "{{ 'blue' if current_backend == 'server coffeemaker-blue:3000;' else 'green' }}"
+        inactive_color: "{{ 'green' if current_backend == 'server coffeemaker-blue:3000;' else 'blue' }}"
+
+    - name: Display deployment direction
+      ansible.builtin.debug:
+        msg: "Active={{ active_color }}, deploying next release to={{ inactive_color }}"
+
+    - name: Inspect active production container
+      community.docker.docker_container_info:
+        name: "coffeemaker-{{ active_color }}"
+      register: active_container
+
+    - name: Verify active production container is healthy
+      ansible.builtin.assert:
+        that:
+          - active_container.exists
+          - active_container.container.State.Running | bool
+          - active_container.container.State.Health.Status == 'healthy'
+        fail_msg: "The currently active production container is not healthy. Aborting release."
+
+    - name: Pull the requested release image
+      community.docker.docker_image_pull:
+        name: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        pull: not_present
+
+    - name: Deploy the release to inactive container
+      community.docker.docker_container:
+        name: "coffeemaker-{{ inactive_color }}"
+        image: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
+        state: started
+        restart_policy: unless-stopped
+        pull: never
+        networks:
+          - name: "{{ coffeemaker_production_network }}"
+        published_ports: []
+
+    - name: Wait for inactive container to become healthy
+      community.docker.docker_container_info:
+        name: "coffeemaker-{{ inactive_color }}"
+      register: inactive_container
+      retries: "{{ coffeemaker_health_retries }}"
+      delay: "{{ coffeemaker_health_delay }}"
+      until: >-
+        inactive_container.exists and
+        (inactive_container.container.State.Health.Status | default('')) == 'healthy'
+
+    - name: Verify inactive container health endpoint
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - --network
+          - "{{ coffeemaker_production_network }}"
+          - curlimages/curl:8.17.0
+          - --fail
+          - --silent
+          - --show-error
+          - "http://coffeemaker-{{ inactive_color }}:{{ coffeemaker_container_port }}/health"
+      register: inactive_health
+      changed_when: false
+
+    - name: Assert inactive container health response
+      ansible.builtin.assert:
+        that:
+          - (inactive_health.stdout | from_json).status == 'ok'
+        fail_msg: "Inactive container returned an unexpected health response."
+
+    - name: Fetch coffee menu from inactive container
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - --network
+          - "{{ coffeemaker_production_network }}"
+          - curlimages/curl:8.17.0
+          - --fail
+          - --silent
+          - --show-error
+          - "http://coffeemaker-{{ inactive_color }}:{{ coffeemaker_container_port }}/coffees"
+      register: inactive_coffees
+      changed_when: false
+
+    - name: Validate inactive container coffee menu
+      ansible.builtin.assert:
+        that:
+          - (inactive_coffees.stdout | from_json) is sequence
+          - (inactive_coffees.stdout | from_json) | length > 0
+          - (inactive_coffees.stdout | from_json)[0].id is defined
+        fail_msg: "Inactive container returned an invalid coffee menu."
+
+    - name: Record previous production backend address
+      ansible.builtin.set_fact:
+        previous_backend_address: >-
+          {{ active_container.container.NetworkSettings.Networks[coffeemaker_production_network].IPAddress }}:{{ coffeemaker_container_port }}
+
+    - name: Verify current production traffic reaches active backend
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ coffeemaker_production_port }}/health"
+        method: GET
+        status_code: 200
+        return_content: true
+      register: current_traffic
+      retries: 5
+      delay: 2
+      until: >-
+        current_traffic.status == 200 and
+        (current_traffic.json | default({})).status | default('') == 'ok' and
+        (current_traffic.x_backend_server | default('')) == previous_backend_address
+
+    - name: Inspect inactive container network address
+      community.docker.docker_container_info:
+        name: "coffeemaker-{{ inactive_color }}"
+      register: target_container_info
+
+    - name: Record expected backend address
+      ansible.builtin.set_fact:
+        expected_backend_address: >-
+          {{ target_container_info.container.NetworkSettings.Networks[coffeemaker_production_network].IPAddress }}:{{ coffeemaker_container_port }}
+
+    - name: Back up current production upstream
+      ansible.builtin.copy:
+        src: "{{ active_upstream_file }}"
+        dest: "{{ previous_upstream_file }}"
+        remote_src: true
+        mode: '0644'
+
+    - name: Switch production traffic with automatic rollback
+      block:
+        - name: Route Nginx to the new container
+          ansible.builtin.copy:
+            content: "server coffeemaker-{{ inactive_color }}:{{ coffeemaker_container_port }};\n"
+            dest: "{{ active_upstream_file }}"
+            mode: '0644'
+
+        - name: Validate new Nginx configuration
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - "{{ coffeemaker_nginx_container }}"
+              - nginx
+              - -t
+          changed_when: false
+
+        - name: Reload Nginx with new production backend
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - "{{ coffeemaker_nginx_container }}"
+              - nginx
+              - -s
+              - reload
+
+        - name: Verify production health after switching
+          ansible.builtin.uri:
+            url: "http://127.0.0.1:{{ coffeemaker_production_port }}/health"
+            method: GET
+            status_code: 200
+            return_content: true
+          register: production_health
+          retries: 5
+          delay: 2
+          until: >-
+            production_health.status == 200 and
+            (production_health.json | default({})).status | default('') == 'ok'
+
+        - name: Verify production coffee menu after switching
+          ansible.builtin.uri:
+            url: "http://127.0.0.1:{{ coffeemaker_production_port }}/coffees"
+            method: GET
+            status_code: 200
+            return_content: true
+          register: production_coffees
+
+        - name: Validate production coffee menu
+          ansible.builtin.assert:
+            that:
+              - production_coffees.json is sequence
+              - production_coffees.json | length > 0
+              - production_coffees.json[0].id is defined
+
+        - name: Verify Nginx routes to the new backend
+          ansible.builtin.uri:
+            url: "http://127.0.0.1:{{ coffeemaker_production_port }}/health"
+            method: GET
+            status_code: 200
+            return_content: true
+          register: switched_backend
+          retries: 5
+          delay: 2
+          until: >-
+            switched_backend.status == 200 and
+            switched_backend.x_backend_server | default('') == expected_backend_address
+
+        - name: Simulate post-switch failure for rollback testing
+          ansible.builtin.fail:
+            msg: "Intentional post-switch failure to test automatic rollback"
+          when: blue_green_test_rollback | default(false) | bool
+
+      rescue:
+        - name: Restore previous Nginx upstream
+          ansible.builtin.copy:
+            src: "{{ previous_upstream_file }}"
+            dest: "{{ active_upstream_file }}"
+            remote_src: true
+            mode: '0644'
+
+        - name: Validate restored Nginx configuration
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - "{{ coffeemaker_nginx_container }}"
+              - nginx
+              - -t
+          changed_when: false
+
+        - name: Reload Nginx with previous backend
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - "{{ coffeemaker_nginx_container }}"
+              - nginx
+              - -s
+              - reload
+
+        - name: Verify production recovered after rollback
+          ansible.builtin.uri:
+            url: "http://127.0.0.1:{{ coffeemaker_production_port }}/health"
+            method: GET
+            status_code: 200
+            return_content: true
+          register: rollback_health
+          retries: 5
+          delay: 2
+          until: >-
+            rollback_health.status == 200 and
+            (rollback_health.json | default({})).status | default('') == 'ok'
+
+        - name: Verify Nginx restored the previous backend
+          ansible.builtin.uri:
+            url: "http://127.0.0.1:{{ coffeemaker_production_port }}/health"
+            method: GET
+            status_code: 200
+            return_content: true
+          register: restored_backend
+          retries: 5
+          delay: 2
+          until: >-
+            restored_backend.status == 200 and
+            restored_backend.x_backend_server | default('') == previous_backend_address
+
+        - name: Mark deployment as failed after verified rollback
+          ansible.builtin.fail:
+            msg: >-
+              Blue-Green release failed, but automatic rollback succeeded.
+              Production traffic has been verified on the previous
+              {{ active_color }} backend ({{ previous_backend_address }}).
