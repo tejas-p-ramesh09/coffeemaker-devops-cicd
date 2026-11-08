@@ -1,4 +1,5 @@
 name: Docker Publish
+run-name: Docker Publish ${{ github.event.workflow_run.head_sha }}
 
 # Build and publish the image, then deploy to staging - but ONLY after the
 # Security workflow has passed on main. needs: cannot cross workflow files, so
@@ -8,7 +9,6 @@ on:
     workflows: ["Security"]      # must match the `name:` in security.yml
     types: [completed]
     branches: [main]            # only Security runs whose head branch is main
-  workflow_dispatch:
 
 env:
   IMAGE_NAME: coffee-delivery-service
@@ -16,15 +16,15 @@ env:
 jobs:
   build-and-push:
     name: Build & Push Image
-    # Publish only when the triggering Security run succeeded (blocks failure,
-    # cancelled, and skipped), or on a deliberate manual dispatch.
+    # Publish only after the Security workflow succeeds on a push to main.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: [self-hosted, coffeemaker-ci]
     env:
-      # The exact commit Security scanned. Falls back to github.sha for dispatch.
-      IMAGE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # Use the exact commit SHA verified by the Security workflow.
+      IMAGE_SHA: ${{ github.event.workflow_run.head_sha }}
 
     steps:
       - name: Check out the scanned commit

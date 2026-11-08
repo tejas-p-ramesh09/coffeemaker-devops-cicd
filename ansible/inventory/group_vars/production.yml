@@ -1,0 +1,22 @@
+---
+# Production Docker image
+coffeemaker_image_repository: "jmuthuk/coffee-delivery-service"
+coffeemaker_image_tag: ""
+
+# Blue-Green containers
+coffeemaker_blue_container: "coffeemaker-blue"
+coffeemaker_green_container: "coffeemaker-green"
+
+# Dedicated production Docker network
+coffeemaker_production_network: "coffeemaker-production"
+
+# Application configuration
+coffeemaker_container_port: 3000
+coffeemaker_health_path: "/health"
+coffeemaker_health_retries: 10
+coffeemaker_health_delay: 3
+
+# Nginx reverse proxy
+coffeemaker_nginx_container: "coffeemaker-nginx"
+coffeemaker_production_port: 8080
+coffeemaker_nginx_port: 80
