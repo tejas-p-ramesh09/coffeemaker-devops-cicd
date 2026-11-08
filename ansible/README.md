@@ -105,13 +105,13 @@ The staging runner uses the custom label `coffeemaker-staging` so deployment job
 
 The workflow is defined in `.github/workflows/docker-publish.yml`.
 
-1. A push to `main` triggers the Docker publishing workflow.
+1. A push to `main` triggers the Security workflow. Docker publishing starts only after the Security workflow passes.
 2. The `build-and-push` job builds the CoffeeMaker image and publishes it to Docker Hub using the Git commit SHA.
 3. After publishing succeeds, the `deploy-staging` job runs on the dedicated staging runner.
 4. Ansible pulls the SHA-tagged image and deploys it to the staging container.
 5. The playbook runs health and API smoke tests. A failed check causes the deployment job to fail.
 
-Staging deployment runs after a successful Docker image build and publish. The workflow can be triggered by a successful Security run on `main` or manually through GitHub Actions. Production deployment has additional restrictions and does not run from a manual dispatch.
+The Docker Publish workflow runs only after a successful Security workflow triggered by a push to `main`. Production releases are initiated separately through the manual production deployment workflow.
 
 ### Local Ansible Execution
 

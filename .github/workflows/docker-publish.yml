@@ -1,4 +1,5 @@
 name: Docker Publish
+run-name: Docker Publish ${{ github.event.workflow_run.head_sha }}
 
 # Build and publish the image, then deploy to staging - but ONLY after the
 # Security workflow has passed on main. needs: cannot cross workflow files, so
@@ -8,7 +9,6 @@ on:
     workflows: ["Security"]      # must match the `name:` in security.yml
     types: [completed]
     branches: [main]            # only Security runs whose head branch is main
-  workflow_dispatch:
 
 env:
   IMAGE_NAME: coffee-delivery-service
@@ -16,15 +16,15 @@ env:
 jobs:
   build-and-push:
     name: Build & Push Image
-    # Publish only when the triggering Security run succeeded (blocks failure,
-    # cancelled, and skipped), or on a deliberate manual dispatch.
+    # Publish only after the Security workflow succeeds on a push to main.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: [self-hosted, coffeemaker-ci]
     env:
-      # The exact commit Security scanned. Falls back to github.sha for dispatch.
-      IMAGE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # Use the exact commit SHA verified by the Security workflow.
+      IMAGE_SHA: ${{ github.event.workflow_run.head_sha }}
 
     steps:
       - name: Check out the scanned commit
@@ -73,58 +73,3 @@ jobs:
             -i ansible/inventory/staging-local.ini \
             ansible/playbooks/staging.yml \
             -e "coffeemaker_image_tag=$IMAGE_SHA"
-
-  deploy-production:
-    name: Deploy to Production (Blue-Green)
-    needs: deploy-staging
-    if: >-
-      github.event_name == 'workflow_run' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main'
-    runs-on: [self-hosted, linux, x64, coffeemaker-staging]
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    environment: production
-    concurrency:
-      group: coffeemaker-production
-      cancel-in-progress: false
-    env:
-      IMAGE_SHA: ${{ github.event.workflow_run.head_sha }}
-
-    steps:
-      - name: Check out the security-approved commit
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ env.IMAGE_SHA }}
-
-      - name: Ensure release is still the latest main commit
-        env:
-          APPROVED_SHA: ${{ env.IMAGE_SHA }}
-        run: |
-          LATEST_SHA="$(git ls-remote origin refs/heads/main | cut -f1)"
-
-          if [ -z "$LATEST_SHA" ]; then
-            echo "Unable to verify the latest main commit."
-            exit 1
-          fi
-
-          if [ "$APPROVED_SHA" != "$LATEST_SHA" ]; then
-            echo "Release blocked: a newer commit exists on main."
-            exit 1
-          fi
-
-          echo "Release matches the latest main commit."
-
-      - name: Deploy using Blue-Green with automatic rollback
-        run: |
-          "$HOME/coffeemaker-ansible-venv/bin/ansible-playbook" \
-            -i ansible/inventory/production-local.ini \
-            ansible/playbooks/blue-green-release.yml \
-            -e "coffeemaker_image_tag=$IMAGE_SHA"
-
-      - name: Verify production health
-        run: |
-          curl --fail --silent --show-error \
-            http://127.0.0.1:8080/health
