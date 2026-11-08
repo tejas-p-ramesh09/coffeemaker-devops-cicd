@@ -121,24 +121,35 @@ Use this option only for controlled testing. It is not intended for normal deplo
 
 ## GitHub Actions Integration
 
-The production deployment job is defined in:
+CoffeeMaker uses separate workflows for automated staging and manually initiated production releases.
 
-`.github/workflows/docker-publish.yml`
+### Automated Build and Staging
 
-The intended pipeline is:
+The workflow `.github/workflows/docker-publish.yml`:
 
-1. Security workflow passes for a push to `main`.
-2. Docker Publish builds and pushes the image tagged with the approved commit SHA.
-3. Staging deployment completes successfully.
-4. Production deployment verifies that the approved commit is still the latest commit on `main`.
-5. Ansible deploys the approved image using Blue-Green deployment.
-6. GitHub Actions performs a final production health check.
+1. Runs after successful Security checks triggered by a push to `main`.
+2. Builds and publishes a Docker image tagged with the selected commit SHA.
+3. Deploys the image to staging.
+4. Runs Ansible health and API smoke tests.
 
-The production job uses the existing `coffeemaker-staging` self-hosted runner because staging and production are hosted on the same Ubuntu VM.
+### Manual Production Release
 
-The job references the GitHub `production` environment. Manual approval is available only if the required environment protection rules are configured.
+Production deployment is defined in `.github/workflows/deploy-production.yml`.
 
-The production workflow has been added to the feature branch, but its complete execution through GitHub Actions has not yet been verified.
+An authorized team member starts the workflow from GitHub Actions and provides the full Git commit SHA of the image to deploy.
+
+Before deployment, the workflow checks:
+
+1. The supplied SHA matches the latest commit on `main`.
+2. A successful Security push workflow exists for that SHA.
+3. A successful Docker Publish workflow identifies that image SHA.
+4. Docker Build & Push and Deploy to Staging completed successfully.
+
+If validation passes, Ansible deploys the image to the inactive Blue-Green container, performs health checks, switches Nginx traffic, and automatically restores the previous backend if post-switch verification fails.
+
+This provides a deliberate manual release step without depending on GitHub Environment required-reviewer protection.
+
+The manual production workflow has not yet been tested through GitHub Actions. Its release-history checks require live validation before production use.
 
 ## Verify Production
 
@@ -206,4 +217,4 @@ Both tests used the same Docker image tag, so they establish that traffic switch
 
 Blue-Green deployment, Nginx traffic switching, application health checks, and automatic post-switch rollback have been verified through manual Ansible execution on Ubuntu.
 
-GitHub Actions production integration has been implemented in the feature branch. Full pipeline validation, production environment protection configuration, and deployment using a newer image remain pending.
+The manual production deployment workflow has been implemented but has not yet been tested through GitHub Actions. Release-history validation, deployment with a newer Docker image, and final pipeline integration testing remain pending.
