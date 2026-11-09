@@ -50,6 +50,7 @@ jobs:
         env:
           IMAGE_SHA: ${{ inputs.image_sha }}
         with:
+          retries: 3
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
