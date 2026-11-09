@@ -1,0 +1,50 @@
+# Staging monitoring stack for CoffeeMaker.
+# Runs ON the staging VM and observes the LIVE deployed container (the SHA-tagged
+# image deployed by the Ansible pipeline). It does NOT build or run its own app -
+# Prometheus scrapes the already-running 'coffeemaker-staging' container via the
+# VM host's published port, and Grafana visualizes it.
+#
+#   cd monitoring/staging
+#   docker compose up -d
+#
+name: coffeemaker-monitoring-staging
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.2
+    container_name: prometheus
+    ports:
+      - "9090:9090"            # Prometheus UI: http://<vm-host>:9090
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    # Lets Prometheus reach the VM host, where the app publishes port 3000.
+    # Requires Docker Engine 20.10+. Fallback: replace host.docker.internal
+    # with the docker bridge gateway IP (usually 172.17.0.1) in prometheus.yml.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.4
+    container_name: grafana
+    depends_on:
+      - prometheus
+    ports:
+      - "3001:3000"            # Grafana UI: http://<vm-host>:3001  (login admin/admin)
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin   # demo only - change for anything real
+      - GF_USERS_ALLOW_SIGN_UP=false
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:
