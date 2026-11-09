@@ -1,0 +1,16 @@
+# Prometheus scrape configuration for the CoffeeMaker monitoring stack.
+global:
+  scrape_interval: 15s        # how often targets are scraped
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Prometheus scraping itself - a handy liveness sanity check.
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # The CoffeeMaker app. 'coffeemaker' is the compose service name, resolved
+  # on the compose network. The default metrics path (/metrics) is used.
+  - job_name: coffeemaker
+    static_configs:
+      - targets: ['coffeemaker:3000']
