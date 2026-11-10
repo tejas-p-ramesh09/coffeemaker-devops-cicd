@@ -6,12 +6,19 @@ does not build or run its own app - Prometheus scrapes the already-running
 `coffeemaker-staging` container, and Grafana visualizes it.
 
 ## How it reaches the app
-The Ansible deploy publishes the container on the VM host at port 3000. Prometheus
-scrapes the app through the host via `host.docker.internal` (mapped to the host
-gateway). No change to the app deploy is required.
 
-If `host.docker.internal` is unavailable (older Docker), replace it in
-`prometheus.yml` with the docker bridge gateway IP (usually `172.17.0.1`).
+The staging deployment and Prometheus use a shared Docker network named
+`coffeemaker-staging-monitoring`.
+
+The Ansible staging playbook creates this network and attaches the live
+`coffeemaker-staging` container to it. Prometheus joins the same network
+through Docker Compose and scrapes `coffeemaker-staging:3000/metrics`.
+
+Using the container name instead of its IP address allows monitoring to
+continue working when the staging container is recreated during deployment.
+
+The staging application should be deployed before starting the monitoring
+stack because Docker Compose requires the shared network to exist.
 
 ## Set the Grafana password (required)
 The Grafana admin password is NOT committed. Provide it via an env file:
