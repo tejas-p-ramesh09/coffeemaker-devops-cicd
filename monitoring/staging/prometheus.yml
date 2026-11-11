@@ -9,8 +9,8 @@ scrape_configs:
     static_configs:
       - targets: ['localhost:9090']
 
-  # The live deployed app. The Ansible deploy publishes the container on the VM
-  # host at port 3000 (coffeemaker_host_port), so we scrape it through the host.
+  # Scrape the live staging container through the shared Docker network.
+  # Container-name resolution survives staging container recreation.
   - job_name: coffeemaker-staging
     static_configs:
-      - targets: ['host.docker.internal:3000']
+      - targets: ['coffeemaker-staging:3000']
