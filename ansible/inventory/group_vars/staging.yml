@@ -10,6 +10,9 @@ coffeemaker_container_name: "coffeemaker-staging"
 coffeemaker_host_port: 3000
 coffeemaker_container_port: 3000
 
+# Shared Docker network for staging and monitoring
+coffeemaker_staging_network: "coffeemaker-staging-monitoring"
+
 # Application validation
 coffeemaker_health_path: "/health"
 coffeemaker_health_retries: 10

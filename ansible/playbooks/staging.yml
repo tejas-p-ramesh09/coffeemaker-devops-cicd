@@ -17,6 +17,11 @@
         name: "{{ coffeemaker_image_repository }}:{{ coffeemaker_image_tag }}"
         pull: not_present
 
+    - name: Ensure staging monitoring network exists
+      community.docker.docker_network:
+        name: "{{ coffeemaker_staging_network }}"
+        state: present
+
     - name: Start the CoffeeMaker staging container
       community.docker.docker_container:
         name: "{{ coffeemaker_container_name }}"
@@ -26,6 +31,8 @@
         pull: never
         published_ports:
           - "{{ coffeemaker_host_port }}:{{ coffeemaker_container_port }}"
+        networks:
+          - name: "{{ coffeemaker_staging_network }}"
 
     - name: Wait for CoffeeMaker health endpoint
       ansible.builtin.uri:

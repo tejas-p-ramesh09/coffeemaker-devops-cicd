@@ -1,12 +1,12 @@
 # Staging monitoring stack for CoffeeMaker.
-# Runs ON the staging VM and observes the LIVE deployed container (the SHA-tagged
-# image deployed by the Ansible pipeline). It does NOT build or run its own app -
-# Prometheus scrapes the already-running 'coffeemaker-staging' container via the
-# VM host's published port, and Grafana visualizes it.
+# Prometheus scrapes the live staging container through a shared Docker network.
+# Grafana visualizes the collected metrics.
+#
+# Requires the coffeemaker-staging-monitoring network, created by Ansible.
 #
 #   cd monitoring/staging
 #   docker compose up -d
-#
+
 name: coffeemaker-monitoring-staging
 
 services:
@@ -21,12 +21,10 @@ services:
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
-    # Lets Prometheus reach the VM host, where the app publishes port 3000.
-    # Requires Docker Engine 20.10+. Fallback: replace host.docker.internal
-    # with the docker bridge gateway IP (usually 172.17.0.1) in prometheus.yml.
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     restart: unless-stopped
+    networks:
+      - default
+      - staging-monitoring
 
   grafana:
     image: grafana/grafana:11.1.4
@@ -48,3 +46,8 @@ services:
 volumes:
   prometheus-data:
   grafana-data:
+
+networks:
+  staging-monitoring:
+    external: true
+    name: coffeemaker-staging-monitoring
