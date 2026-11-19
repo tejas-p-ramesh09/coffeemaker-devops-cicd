@@ -1,0 +1,44 @@
+
+PLAY [Deploy CoffeeMaker to staging] *******************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [coffeemaker-staging]
+
+TASK [Require a specific image version] ****************************************
+ok: [coffeemaker-staging] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Pull the CoffeeMaker image] **********************************************
+ok: [coffeemaker-staging]
+
+TASK [Ensure staging monitoring network exists] ********************************
+ok: [coffeemaker-staging]
+
+TASK [Start the CoffeeMaker staging container] *********************************
+changed: [coffeemaker-staging]
+
+TASK [Wait for CoffeeMaker health endpoint] ************************************
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (9 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (8 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (7 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (6 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (5 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (4 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (3 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (2 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (1 retries left).
+FAILED - RETRYING: [coffeemaker-staging]: Wait for CoffeeMaker health endpoint (0 retries left).
+[ERROR]: Task failed: Module failed: Status code was 503 and not [200]: HTTP Error 503: Service Unavailable
+Origin: /home/tpavula/coffeemaker-fault-demo/ansible/playbooks/staging.yml:37:7
+
+35           - name: "{{ coffeemaker_staging_network }}"
+36
+37     - name: Wait for CoffeeMaker health endpoint
+         ^ column 7
+
+fatal: [coffeemaker-staging]: FAILED! => {"attempts": 10, "changed": false, "connection": "close", "content": "{\"status\":\"unhealthy\"}", "content_type": "application/json", "date": "Wed, 18 Nov 2026 02:05:54 GMT", "elapsed": 0, "json": {"status": "unhealthy"}, "msg": "Status code was 503 and not [200]: HTTP Error 503: Service Unavailable", "redirected": false, "status": 503, "transfer_encoding": "chunked", "url": "http://127.0.0.1:3100/health"}
+
+PLAY RECAP *********************************************************************
+coffeemaker-staging        : ok=5    changed=1    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0
