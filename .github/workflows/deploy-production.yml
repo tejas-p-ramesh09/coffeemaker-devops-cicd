@@ -8,8 +8,8 @@ on:
         required: true
         type: string
       test_rollback:
-        description: "Intentionally fail after traffic switching to test automatic rollback"
-        required: true
+        description: "TEST ONLY: Leave unchecked for real releases. Inject a post-switch failure to verify rollback."
+        required: false
         default: false
         type: boolean
 
