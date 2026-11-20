@@ -7,6 +7,11 @@ on:
         description: "Full Git commit SHA of the approved Docker image"
         required: true
         type: string
+      test_rollback:
+        description: "TEST ONLY: Leave unchecked for real releases. Inject a post-switch failure to verify rollback."
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -129,11 +134,15 @@ jobs:
       - name: Deploy using Blue-Green with automatic rollback
         env:
           IMAGE_SHA: ${{ inputs.image_sha }}
+          TEST_ROLLBACK: ${{ inputs.test_rollback }}
         run: |
+          echo "Rollback fault-injection mode: $TEST_ROLLBACK"
+
           "$HOME/coffeemaker-ansible-venv/bin/ansible-playbook" \
             -i ansible/inventory/production-local.ini \
             ansible/playbooks/blue-green-release.yml \
-            -e "coffeemaker_image_tag=$IMAGE_SHA"
+            -e "coffeemaker_image_tag=$IMAGE_SHA" \
+            -e "blue_green_test_rollback=$TEST_ROLLBACK"
 
       - name: Verify production health
         run: |
