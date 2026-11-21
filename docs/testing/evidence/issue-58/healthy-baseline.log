@@ -1,0 +1,53 @@
+
+PLAY [Deploy CoffeeMaker to staging] *******************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [coffeemaker-staging]
+
+TASK [Require a specific image version] ****************************************
+ok: [coffeemaker-staging] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Pull the CoffeeMaker image] **********************************************
+ok: [coffeemaker-staging]
+
+TASK [Ensure staging monitoring network exists] ********************************
+changed: [coffeemaker-staging]
+
+TASK [Start the CoffeeMaker staging container] *********************************
+changed: [coffeemaker-staging]
+
+TASK [Wait for CoffeeMaker health endpoint] ************************************
+ok: [coffeemaker-staging]
+
+TASK [Fetch available coffees] *************************************************
+ok: [coffeemaker-staging]
+
+TASK [Verify the coffee menu is not empty] *************************************
+ok: [coffeemaker-staging] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Submit a test coffee order] **********************************************
+ok: [coffeemaker-staging]
+
+TASK [Verify the submitted order] **********************************************
+ok: [coffeemaker-staging] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Fetch submitted orders] **************************************************
+ok: [coffeemaker-staging]
+
+TASK [Verify the test order appears in the order list] *************************
+ok: [coffeemaker-staging] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY RECAP *********************************************************************
+coffeemaker-staging        : ok=12   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
