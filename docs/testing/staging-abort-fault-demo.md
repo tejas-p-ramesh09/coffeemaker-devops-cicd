@@ -116,6 +116,10 @@ The isolated test must not use the normal staging container, port, or Docker net
 
 ## Evidence
 
+- [Issue #58](https://github.com/jmuthuk_ncstate/csc519-devops-project/issues/58)
+- [Implementation PR #59](https://github.com/jmuthuk_ncstate/csc519-devops-project/pull/59)
+- [Promotion PR #60](https://github.com/jmuthuk_ncstate/csc519-devops-project/pull/60)
+
 - [Healthy deployment log](evidence/issue-58/healthy-baseline.log)
 - [Unhealthy deployment log](evidence/issue-58/unhealthy-deployment.log)
 
@@ -126,3 +130,8 @@ This test was executed directly using Ansible on the NC State VM, not through a 
 It demonstrates that the existing staging playbook detects an unhealthy image and reports deployment failure.
 
 It does not demonstrate an enforcing GitHub Actions staging gate or automatic rollback to a previous staging image.
+
+The recorded runtime test used the original Dockerfile fixture. The fixture was
+subsequently updated in commit `e45181f` to run as the non-root `node` user.
+The updated fixture passed the required CI and security checks, but the
+isolated runtime test was not repeated after this change.
