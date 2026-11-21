@@ -1,12 +1,11 @@
 name: CI
 
-# Run on PRs into dev/main, and on pushes to dev.
-# (The release/* deploy workflow will be a separate file, added later.)
+# Run on PRs into dev/main/release/*, and on pushes to dev and release/*.
 on:
   pull_request:
-    branches: [dev, main]
+    branches: [dev, main, 'release/**']
   push:
-    branches: [dev]
+    branches: [dev, 'release/**']
 
 jobs:
   lint-and-test:

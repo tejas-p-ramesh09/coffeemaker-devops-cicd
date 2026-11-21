@@ -2,13 +2,15 @@ name: Docker Publish
 run-name: Docker Publish ${{ github.event.workflow_run.head_sha }}
 
 # Build and publish the image, then deploy to staging - but ONLY after the
-# Security workflow has passed on main. needs: cannot cross workflow files, so
-# the cross-workflow gate is expressed with workflow_run.
+# Security workflow has passed on main or on a release/* branch (release
+# candidates are staged here; production stays a manual, main-only workflow).
+# needs: cannot cross workflow files, so the cross-workflow gate is expressed
+# with workflow_run.
 on:
   workflow_run:
     workflows: ["Security"]      # must match the `name:` in security.yml
     types: [completed]
-    branches: [main]            # only Security runs whose head branch is main
+    branches: [main, 'release/**']   # Security runs on main or a release branch
 
 env:
   IMAGE_NAME: coffee-delivery-service
@@ -16,15 +18,19 @@ env:
 jobs:
   build-and-push:
     name: Build & Push Image
-    # Publish only after the Security workflow succeeds on a push to main.
+    # Publish only after the Security workflow succeeds on a push to main or
+    # a release/* branch.
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main'
+      (github.event.workflow_run.head_branch == 'main' ||
+       startsWith(github.event.workflow_run.head_branch, 'release/'))
     runs-on: [self-hosted, coffeemaker-ci]
     env:
       # Use the exact commit SHA verified by the Security workflow.
       IMAGE_SHA: ${{ github.event.workflow_run.head_sha }}
+      # Passed via env (not inline ${{ }}) so a branch name can't inject shell.
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
 
     steps:
       - name: Check out the scanned commit
@@ -35,17 +41,20 @@ jobs:
       - name: Log in to Docker Hub
         run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ vars.DOCKERHUB_USERNAME }}" --password-stdin
 
-      - name: Build image (tagged with the scanned SHA and latest)
+      - name: Build image (tagged with the scanned SHA; latest only from main)
         run: |
-          docker build \
-            -t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${IMAGE_SHA}" \
-            -t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:latest" \
-            .
+          TAGS=(-t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${IMAGE_SHA}")
+          if [ "$HEAD_BRANCH" = "main" ]; then
+            TAGS+=(-t "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:latest")
+          fi
+          docker build "${TAGS[@]}" .
 
       - name: Push image
         run: |
           docker push "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:${IMAGE_SHA}"
-          docker push "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:latest"
+          if [ "$HEAD_BRANCH" = "main" ]; then
+            docker push "${{ vars.DOCKERHUB_USERNAME }}/${IMAGE_NAME}:latest"
+          fi
 
       - name: Log out of Docker Hub
         if: always()

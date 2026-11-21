@@ -1,0 +1,41 @@
+name: Release Tag
+
+# When a release is merged to main, tag the merge commit with the version in
+# package.json (v1.1.0 for "version": "1.1.0"). Idempotent: if the tag already
+# exists (e.g. an ordinary dev -> main promotion with no version bump) this is
+# a no-op. Tags are pointers for rollback/traceability; they do not deploy.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag release version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create version tag if missing
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::package.json version '$VERSION' is not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          TAG="v$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists - nothing to do."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG" "$GITHUB_SHA"
+          git push origin "$TAG"
+          echo "Created $TAG at $GITHUB_SHA"
