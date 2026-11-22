@@ -14,9 +14,11 @@ Branches: `feature/*` -> `dev` (integration) -> `release/X.Y.Z` (release candida
 
 ## Rollback
 
-Production is rolled back by running **Deploy Production** with the previous release's `main` SHA (find it with `git rev-list -n 1 v1.0.0`). Images are immutable and SHA-tagged, so the old image is still in the registry.
+Run **Deploy Production** with the previous release's `main` SHA (find it with `git rev-list -n 1 v1.0.0`) and **tick `allow_rollback`**. Without that box, only the latest `main` commit is accepted. With it, an older SHA is accepted only if it is in `main`'s history, and the usual check still applies: that exact SHA must have passed Security, Docker Publish and staging. Images are immutable and SHA-tagged, so the old image is still in the registry.
+
+Limits: the check looks at the 100 most recent Docker Publish runs and GitHub keeps run history for a limited time, so a very old SHA may fail verification. Re-run the publish for it first if that happens.
 
 ## Notes
 
 - The tag is derived from `package.json`: forgetting the bump in step 2 means no new tag.
-- A normal `dev` -> `main` promotion with no version bump creates no tag.
+- Tags are created only when the commit on `main` came from a `release/*` PR. Bump the version on the release branch only, never on `dev` or a feature branch. A `dev` -> `main` promotion creates no tag, even if it carries a version change.
