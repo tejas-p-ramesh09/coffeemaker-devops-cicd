@@ -1,0 +1,59 @@
+name: Release Tag
+
+# When a release/* PR is merged to main, tag the merge commit with the version
+# in package.json (v1.1.0 for "version": "1.1.0"). Only commits that came from
+# a release/* branch are tagged, so a version bump that reaches main any other
+# way (e.g. a dev -> main promotion) does not create a tag early. Idempotent: if
+# the tag already exists this is a no-op. Tags are pointers for rollback and
+# traceability; they do not deploy.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: release-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag release version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that this commit came from a release/* PR
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          HEADS="$(gh api "repos/$REPO/commits/$GITHUB_SHA/pulls" --jq '.[].head.ref')"
+          if echo "$HEADS" | grep -Eq '^release/'; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not from a release/* PR (PR heads: ${HEADS:-none}) - no tag."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create version tag if missing
+        if: steps.source.outputs.release == 'true'
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::package.json version '$VERSION' is not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          TAG="v$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists - nothing to do."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG" "$GITHUB_SHA"
+          git push origin "$TAG"
+          echo "Created $TAG at $GITHUB_SHA"

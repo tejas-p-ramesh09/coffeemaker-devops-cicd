@@ -7,6 +7,11 @@ on:
         description: "Full Git commit SHA of the approved Docker image"
         required: true
         type: string
+      allow_rollback:
+        description: "ROLLBACK ONLY: allow an older main commit that already passed all gates. Leave unchecked for normal releases."
+        required: false
+        default: false
+        type: boolean
       test_rollback:
         description: "TEST ONLY: Leave unchecked for real releases. Inject a post-switch failure to verify rollback."
         required: false
@@ -31,10 +36,13 @@ jobs:
     steps:
       - name: Check out main
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history so rollback targets can be checked as ancestors of main
 
       - name: Validate requested release SHA
         env:
           IMAGE_SHA: ${{ inputs.image_sha }}
+          ALLOW_ROLLBACK: ${{ inputs.allow_rollback }}
         run: |
           if [[ ! "$IMAGE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "Invalid image SHA. Provide a full 40-character Git SHA."
@@ -43,9 +51,27 @@ jobs:
 
           LATEST_SHA="$(git ls-remote origin refs/heads/main | cut -f1)"
 
-          if [ -z "$LATEST_SHA" ] || [ "$IMAGE_SHA" != "$LATEST_SHA" ]; then
-            echo "Release blocked: SHA does not match the latest main commit."
+          if [ -z "$LATEST_SHA" ]; then
+            echo "Release blocked: could not read the latest main commit."
             exit 1
+          fi
+
+          if [ "$IMAGE_SHA" != "$LATEST_SHA" ]; then
+            # Normal releases must be the latest main commit. A rollback may
+            # target an older main commit, but only when explicitly requested
+            # and only if it is part of main's history. The next step still
+            # requires that this exact SHA passed Security, publish and staging.
+            if [ "$ALLOW_ROLLBACK" != "true" ]; then
+              echo "Release blocked: SHA does not match the latest main commit."
+              echo "To roll back to an older main commit, re-run with allow_rollback checked."
+              exit 1
+            fi
+            git fetch --quiet origin main
+            if ! git merge-base --is-ancestor "$IMAGE_SHA" FETCH_HEAD; then
+              echo "Rollback blocked: $IMAGE_SHA is not in the history of main."
+              exit 1
+            fi
+            echo "Rollback to an older main commit approved: $IMAGE_SHA"
           fi
 
           echo "Release SHA validated: $IMAGE_SHA"
