@@ -21,28 +21,31 @@ concurrency:
 jobs:
   tag:
     name: Tag release version
-    runs-on: ubuntu-latest
+    # GitHub-hosted runners are disabled for this repo; use the self-hosted CI runner.
+    runs-on: [self-hosted, coffeemaker-ci]
     steps:
       - uses: actions/checkout@v4
 
       - name: Check that this commit came from a release/* PR
         id: source
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          HEADS="$(gh api "repos/$REPO/commits/$GITHUB_SHA/pulls" --jq '.[].head.ref')"
-          if echo "$HEADS" | grep -Eq '^release/'; then
-            echo "release=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Not from a release/* PR (PR heads: ${HEADS:-none}) - no tag."
-            echo "release=false" >> "$GITHUB_OUTPUT"
-          fi
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: context.sha,
+            });
+            const heads = prs.map(pr => pr.head.ref);
+            const fromRelease = heads.some(ref => ref.startsWith('release/'));
+            core.info(`PR heads for ${context.sha}: ${heads.join(', ') || 'none'}`);
+            if (!fromRelease) core.info('Not from a release/* PR - no tag.');
+            core.setOutput('release', fromRelease ? 'true' : 'false');
 
       - name: Create version tag if missing
         if: steps.source.outputs.release == 'true'
         run: |
-          VERSION="$(node -p "require('./package.json').version")"
+          VERSION="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n1)"
           if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "::error::package.json version '$VERSION' is not MAJOR.MINOR.PATCH"
             exit 1
