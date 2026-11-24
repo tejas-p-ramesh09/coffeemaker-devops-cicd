@@ -1,0 +1,20 @@
+Source: https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45226950072
+Extracted from: gh run view --log, relevant steps only; the full log is at
+the URL above. CodeQL action environment variables and Trivy's per-package
+Report Summary rows for unscanned node_modules manifests are omitted.
+Scanner findings and exit codes are verbatim.
+
+================================================================
+JOB:  CodeQL (SAST)
+STEP: Enforce CodeQL severity threshold
+================================================================
+##[group]Run node .github/scripts/check-codeql-sarif.js codeql-results
+node .github/scripts/check-codeql-sarif.js codeql-results
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+## CodeQL results
+
+Threshold: fail on security-severity >= 7.0
+
+Total findings: 0 (critical: 0, high: 0, medium: 0, low: 0, unrated: 0)
+

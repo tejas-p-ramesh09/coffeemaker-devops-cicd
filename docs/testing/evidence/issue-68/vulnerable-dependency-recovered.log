@@ -1,0 +1,54 @@
+Source: https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45221354396
+Extracted from: gh run view --log, relevant steps only; the full log is at
+the URL above. CodeQL action environment variables and Trivy's per-package
+Report Summary rows for unscanned node_modules manifests are omitted.
+Scanner findings and exit codes are verbatim.
+
+================================================================
+JOB:  Dependency Audit (SCA)
+STEP: Audit production dependencies (blocking on high/critical)
+================================================================
+##[group]Run npm audit --omit=dev --audit-level=high
+npm audit --omit=dev --audit-level=high
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+found 0 vulnerabilities
+
+================================================================
+JOB:  Container & Secret Scan
+STEP: Scan image for vulnerabilities (blocking on fixable high/critical)
+================================================================
+##[group]Run docker run --rm \
+docker run --rm \
+  -v "$PWD/trivy-reports:/scan" \
+  -v "$TRIVY_CACHE:/root/.cache/trivy" \
+  "$TRIVY_IMAGE" image --input /scan/image.tar \
+  --scanners vuln \
+  --ignore-unfixed \
+  --severity HIGH,CRITICAL \
+  --exit-code 1
+shell: /usr/bin/bash -e {0}
+env:
+  IMAGE_REF: coffeemaker:scan-efd626c2fb0c1107d5cdf16f52e394ee648b7c07
+  TRIVY_IMAGE: aquasec/trivy:0.76.1
+  TRIVY_CACHE: trivy-cache
+##[endgroup]
+2026-11-23T16:54:49Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-23T16:54:49Z	INFO	Detected OS	family="debian" version="12.15"
+2026-11-23T16:54:49Z	INFO	[debian] Detecting vulnerabilities...	os_version="12" pkg_num=88
+2026-11-23T16:54:49Z	INFO	Number of language-specific files	num=1
+2026-11-23T16:54:49Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.76/guide/scanner/vulnerability#severity-selection for details.
+
+Report Summary
+
+┌───────────────────────────────────────────────────────────────────────┬──────────┬─────────────────┐
+│                                Target                                 │   Type   │ Vulnerabilities │
+├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┤
+│ /scan/image.tar (debian 12.15)                                        │  debian  │        0        │
+├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┤
+└───────────────────────────────────────────────────────────────────────┴──────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
