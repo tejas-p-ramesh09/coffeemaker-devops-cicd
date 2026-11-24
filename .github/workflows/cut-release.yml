@@ -34,6 +34,34 @@ jobs:
     runs-on: [self-hosted, coffeemaker-ci]
     timeout-minutes: 10
     steps:
+      - name: Verify the release token
+        uses: actions/github-script@v7
+        env:
+          RELEASE_PAT: ${{ secrets.RELEASE_PAT }}
+        with:
+          script: |
+            const token = process.env.RELEASE_PAT;
+            if (!token) {
+              core.setFailed('Secret RELEASE_PAT is not set. Create a fine-grained token with Contents: read and write on this repo and save it as RELEASE_PAT.');
+              return;
+            }
+            const octokit = github.getOctokit(token);
+            let repo;
+            try {
+              ({ data: repo } = await octokit.rest.repos.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+              }));
+            } catch (e) {
+              core.setFailed(`RELEASE_PAT cannot read this repository (${e.status}). It may be expired, revoked or scoped to another repo.`);
+              return;
+            }
+            if (!repo.permissions || !repo.permissions.push) {
+              core.setFailed('RELEASE_PAT can read this repository but cannot push. Give it Contents: read and write.');
+              return;
+            }
+            core.info('RELEASE_PAT is valid and has push access.');
+
       - name: Check out dev with the release token
         uses: actions/checkout@v4
         with:

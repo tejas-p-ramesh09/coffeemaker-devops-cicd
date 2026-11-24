@@ -24,5 +24,5 @@ Limits: the check looks at the 100 most recent Docker Publish runs and GitHub ke
 
 ## Notes
 
-- The tag comes from the branch name `release/X.Y.Z`, so the branch must use exactly three numbers. If `package.json` disagrees, the tag job logs a warning.
+- The tag comes from the branch name `release/X.Y.Z`, so the branch must use exactly three numbers. If `package.json` disagrees, the tag job fails and creates no tag.
 - Tags are created only when the commit on `main` came from a `release/*` PR. Bump the version on the release branch only, never on `dev` or a feature branch. A `dev` -> `main` promotion creates no tag, even if it carries a version change.

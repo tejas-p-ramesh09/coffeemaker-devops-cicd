@@ -36,12 +36,20 @@ jobs:
               repo: context.repo.repo,
               commit_sha: context.sha,
             });
-            const heads = prs.map(pr => pr.head.ref);
-            core.info(`PR heads for ${context.sha}: ${heads.join(', ') || 'none'}`);
+            // Only the PR that was actually merged into main as this exact
+            // commit counts. Other PRs that merely contain the commit (for
+            // example a later PR whose branch includes it) are ignored.
+            const merged = prs.filter(pr =>
+              pr.merged_at &&
+              pr.base.ref === 'main' &&
+              pr.merge_commit_sha === context.sha
+            );
+            core.info(`PRs merged into main as ${context.sha}: ` +
+              (merged.map(pr => `#${pr.number} (${pr.head.ref})`).join(', ') || 'none'));
             const re = /^release\/(\d+\.\d+\.\d+)$/;
-            const match = heads.map(ref => re.exec(ref)).find(Boolean);
+            const match = merged.map(pr => re.exec(pr.head.ref)).find(Boolean);
             if (!match) {
-              core.info('Not from a release/X.Y.Z PR - no tag.');
+              core.info('Not merged from a release/X.Y.Z PR - no tag.');
             }
             core.setOutput('release', match ? 'true' : 'false');
             core.setOutput('version', match ? match[1] : '');
@@ -53,7 +61,8 @@ jobs:
         run: |
           PKG="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n1)"
           if [ "$PKG" != "$VERSION" ]; then
-            echo "::warning::package.json says $PKG but the release branch is $VERSION"
+            echo "::error::package.json says '$PKG' but the release branch is release/$VERSION. No tag created. Fix the version mismatch and release again with a new version."
+            exit 1
           fi
           TAG="v$VERSION"
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
