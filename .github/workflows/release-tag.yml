@@ -1,10 +1,10 @@
 name: Release Tag
 
-# When a release/* PR is merged to main, tag the merge commit with the version
-# in package.json (v1.1.0 for "version": "1.1.0"). Only commits that came from
-# a release/* branch are tagged, so a version bump that reaches main any other
-# way (e.g. a dev -> main promotion) does not create a tag early. Idempotent: if
-# the tag already exists this is a no-op. Tags are pointers for rollback and
+# When a release/X.Y.Z PR is merged to main, tag the merge commit vX.Y.Z, taking
+# the version from the branch name. Only commits that came from a release/*
+# branch are tagged, so a version bump that reaches main any other way (e.g. a
+# dev -> main promotion) does not create a tag early. Idempotent: if the tag
+# already exists this is a no-op. Tags are pointers for rollback and
 # traceability; they do not deploy.
 on:
   push:
@@ -37,18 +37,23 @@ jobs:
               commit_sha: context.sha,
             });
             const heads = prs.map(pr => pr.head.ref);
-            const fromRelease = heads.some(ref => ref.startsWith('release/'));
             core.info(`PR heads for ${context.sha}: ${heads.join(', ') || 'none'}`);
-            if (!fromRelease) core.info('Not from a release/* PR - no tag.');
-            core.setOutput('release', fromRelease ? 'true' : 'false');
+            const re = /^release\/(\d+\.\d+\.\d+)$/;
+            const match = heads.map(ref => re.exec(ref)).find(Boolean);
+            if (!match) {
+              core.info('Not from a release/X.Y.Z PR - no tag.');
+            }
+            core.setOutput('release', match ? 'true' : 'false');
+            core.setOutput('version', match ? match[1] : '');
 
       - name: Create version tag if missing
         if: steps.source.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.source.outputs.version }}
         run: |
-          VERSION="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n1)"
-          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::package.json version '$VERSION' is not MAJOR.MINOR.PATCH"
-            exit 1
+          PKG="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n1)"
+          if [ "$PKG" != "$VERSION" ]; then
+            echo "::warning::package.json says $PKG but the release branch is $VERSION"
           fi
           TAG="v$VERSION"
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then

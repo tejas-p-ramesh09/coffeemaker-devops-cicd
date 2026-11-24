@@ -1,0 +1,88 @@
+name: Cut Release
+
+# One-click release branch. Picks the next version from the latest vX.Y.Z tag
+# (or package.json if it is higher), creates release/X.Y.Z from dev, bumps
+# package.json, and pushes. The push uses the RELEASE_PAT secret on purpose:
+# pushes made with the default GITHUB_TOKEN do not trigger other workflows, so
+# CI, Security and Docker Publish would never start on the new branch.
+#
+# Note: a workflow_dispatch workflow only appears in the Actions tab once this
+# file is on the default branch (main).
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Which part of the version to increase"
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cut-release
+  cancel-in-progress: false
+
+jobs:
+  cut:
+    name: Create release branch
+    runs-on: [self-hosted, coffeemaker-ci]
+    timeout-minutes: 10
+    steps:
+      - name: Check out dev with the release token
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_PAT }}
+
+      - name: Compute next version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          git fetch --tags --quiet origin
+          PKG="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n1)"
+          TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -n1)"
+          # Start from whichever is higher: latest tag or package.json on dev.
+          BASE="$(printf '%s\n%s\n' "$PKG" "$TAG" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)"
+          if [ -z "$BASE" ]; then
+            echo "::error::No valid current version found (package.json='$PKG', latest tag='$TAG')"
+            exit 1
+          fi
+          IFS=. read -r MAJOR MINOR PATCH <<< "$BASE"
+          case "$BUMP" in
+            major) MAJOR=$((MAJOR+1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR+1)); PATCH=0 ;;
+            patch) PATCH=$((PATCH+1)) ;;
+            *) echo "::error::Unknown bump '$BUMP'"; exit 1 ;;
+          esac
+          NEXT="$MAJOR.$MINOR.$PATCH"
+          echo "Current $BASE -> next $NEXT ($BUMP)"
+          if git ls-remote --exit-code --heads origin "release/$NEXT" >/dev/null 2>&1; then
+            echo "::error::Branch release/$NEXT already exists"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$NEXT" >/dev/null 2>&1; then
+            echo "::error::Tag v$NEXT already exists"
+            exit 1
+          fi
+          echo "next=$NEXT" >> "$GITHUB_OUTPUT"
+
+      - name: Create branch, bump version, push
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "release/$NEXT"
+          npm version "$NEXT" --no-git-tag-version
+          git add package.json package-lock.json
+          git commit -m "chore: bump version to $NEXT"
+          git push origin "release/$NEXT"
+          echo "Created release/$NEXT from dev"
