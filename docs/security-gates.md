@@ -182,6 +182,12 @@ what happened once already: the threshold step was skipped because the analyze
 step had failed, and the job still reported green. That is why the step now runs
 with `if: always()` and why the missing-SARIF case is asserted.
 
+All three gates have also been exercised end to end against deliberately bad
+input. See
+[docs/testing/security-fault-demos.md](testing/security-fault-demos.md) for the
+injected faults, the runs they blocked, and the runs that passed once the faults
+were removed.
+
 ## Exceptions
 
 Suppressing a finding is allowed, but it has to be visible and temporary.
