@@ -49,6 +49,12 @@ Release SHA validated: 03fd238f2adef8d6416e15d6378da7d778998798
 {"status":"ok"}
 ```
 
+**Independent VM verification of the first v1.0.1 production deployment (step 5).** Checked directly on the VM, separately from the workflow's own health step:
+
+- Nginx returned HTTP 200 with `{"status":"ok"}`.
+- The `green` container was running the image tagged `03fd238` (the release merge commit).
+- Both the `blue` and `green` containers were healthy.
+
 **Tag:** `git tag -l "v*"` lists `v1.0.1`, created by the Release Tag workflow from the merged `release/1.0.1` branch.
 
 ## Failures During Setup (not expected, all fixed)
