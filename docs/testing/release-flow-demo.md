@@ -49,6 +49,17 @@ Release SHA validated: 03fd238f2adef8d6416e15d6378da7d778998798
 {"status":"ok"}
 ```
 
+**Independent VM verification after the restore (step 7).** Checked on the VM with `docker ps` and through nginx:
+
+| Container | Image tag | Role |
+|---|---|---|
+| `coffeemaker-green` | `03fd238` | Live, serving production traffic |
+| `coffeemaker-blue` | `8520505` | Idle standby, left on the previous release by the rollback run |
+| `coffeemaker-staging` | `03fd238` | Staging |
+
+- `/health` through nginx returned HTTP 200 with `{"status":"ok"}`.
+- The response header `X-Backend-Server: 192.168.12.68:3000` shows the request was served by the green backend.
+
 **Independent VM verification of the first v1.0.1 production deployment (step 5).** Checked directly on the VM, separately from the workflow's own health step:
 
 - Nginx returned HTTP 200 with `{"status":"ok"}`.
