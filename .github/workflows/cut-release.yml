@@ -45,13 +45,14 @@ jobs:
               core.setFailed('Secret RELEASE_PAT is not set. Create a fine-grained token with Contents: read and write on this repo and save it as RELEASE_PAT.');
               return;
             }
-            // `github` is already a client using the default token, so build a
-            // second one with RELEASE_PAT to test that token itself.
-            const { getOctokit } = require('@actions/github');
-            const octokit = getOctokit(token);
+            // `github`, `octokit` and `getOctokit` are already defined by
+            // github-script, so use different names to build a second client
+            // with RELEASE_PAT and test that token itself.
+            const actionsGithub = require('@actions/github');
+            const patClient = actionsGithub.getOctokit(token);
             let repo;
             try {
-              ({ data: repo } = await octokit.rest.repos.get({
+              ({ data: repo } = await patClient.rest.repos.get({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
               }));
