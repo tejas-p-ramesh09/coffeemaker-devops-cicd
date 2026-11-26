@@ -1,0 +1,207 @@
+﻿Lint & Test	Set up job	∩╗┐2026-11-26T21:17:32.8505659Z Current runner version: '2.338.2'
+Lint & Test	Set up job	2026-11-26T21:17:32.8510460Z Runner name: 'coffeemaker-ci-runner'
+Lint & Test	Set up job	2026-11-26T21:17:32.8510967Z Runner group name: 'Default'
+Lint & Test	Set up job	2026-11-26T21:17:32.8511664Z Machine name: 'JagadeshOMEN'
+Lint & Test	Set up job	2026-11-26T21:17:32.8514046Z ##[group]GITHUB_TOKEN Permissions
+Lint & Test	Set up job	2026-11-26T21:17:32.8516192Z Actions: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8516707Z ArtifactMetadata: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8517049Z Attestations: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8517654Z Checks: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8518041Z CodeQuality: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8518442Z Contents: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8518937Z CopilotRequests: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8519380Z Deployments: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8519800Z Discussions: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8520189Z Drives: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8520579Z Issues: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8521131Z Metadata: read
+Lint & Test	Set up job	2026-11-26T21:17:32.8521499Z Models: read
+Lint & Test	Set up job	2026-11-26T21:17:32.8521877Z Packages: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8522247Z Pages: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8522585Z PullRequests: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8523418Z RepositoryProjects: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8523846Z SecurityEvents: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8524213Z Statuses: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8524846Z VulnerabilityAlerts: read
+Lint & Test	Set up job	2026-11-26T21:17:32.8525526Z ##[endgroup]
+Lint & Test	Set up job	2026-11-26T21:17:32.8527861Z Secret source: Actions
+Lint & Test	Set up job	2026-11-26T21:17:32.8528547Z Cache mode: write
+Lint & Test	Set up job	2026-11-26T21:17:32.8529025Z Prepare workflow directory
+Lint & Test	Set up job	2026-11-26T21:17:32.9050293Z Prepare all required actions
+Lint & Test	Set up job	2026-11-26T21:17:32.9081566Z Getting action download info
+Lint & Test	Set up job	2026-11-26T21:17:33.1528528Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Lint & Test	Set up job	2026-11-26T21:17:33.4930860Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Lint & Test	Set up job	2026-11-26T21:17:33.9767966Z Complete job name: Lint & Test
+Lint & Test	Check out code	∩╗┐2026-11-26T21:17:34.0449895Z ##[group]Run actions/checkout@v4
+Lint & Test	Check out code	2026-11-26T21:17:34.0450513Z with:
+Lint & Test	Check out code	2026-11-26T21:17:34.0450824Z   repository: jmuthuk_ncstate/csc519-devops-project
+Lint & Test	Check out code	2026-11-26T21:17:34.0452987Z   token: ***
+Lint & Test	Check out code	2026-11-26T21:17:34.0453243Z   ssh-strict: true
+Lint & Test	Check out code	2026-11-26T21:17:34.0453475Z   ssh-user: git
+Lint & Test	Check out code	2026-11-26T21:17:34.0453702Z   persist-credentials: true
+Lint & Test	Check out code	2026-11-26T21:17:34.0454016Z   clean: true
+Lint & Test	Check out code	2026-11-26T21:17:34.0454283Z   sparse-checkout-cone-mode: true
+Lint & Test	Check out code	2026-11-26T21:17:34.0454608Z   fetch-depth: 1
+Lint & Test	Check out code	2026-11-26T21:17:34.0454868Z   fetch-tags: false
+Lint & Test	Check out code	2026-11-26T21:17:34.0455134Z   show-progress: true
+Lint & Test	Check out code	2026-11-26T21:17:34.0455396Z   lfs: false
+Lint & Test	Check out code	2026-11-26T21:17:34.0455637Z   submodules: false
+Lint & Test	Check out code	2026-11-26T21:17:34.0455914Z   set-safe-directory: true
+Lint & Test	Check out code	2026-11-26T21:17:34.0456202Z   allow-unsafe-pr-checkout: false
+Lint & Test	Check out code	2026-11-26T21:17:34.0456657Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.1228470Z Syncing repository: jmuthuk_ncstate/csc519-devops-project
+Lint & Test	Check out code	2026-11-26T21:17:34.1230710Z ##[group]Getting Git version info
+Lint & Test	Check out code	2026-11-26T21:17:34.1231526Z Working directory is '/home/jaga1/actions-runner/_work/csc519-devops-project/csc519-devops-project'
+Lint & Test	Check out code	2026-11-26T21:17:34.2595168Z [command]/usr/bin/git version
+Lint & Test	Check out code	2026-11-26T21:17:34.2633639Z git version 2.43.0
+Lint & Test	Check out code	2026-11-26T21:17:34.2647069Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.2668601Z Temporarily overriding HOME='/home/jaga1/actions-runner/_work/_temp/70a7ee65-8aed-433c-ae37-829df1af90cc' before making global git config changes
+Lint & Test	Check out code	2026-11-26T21:17:34.2669888Z Adding repository directory to the temporary git global config as a safe directory
+Lint & Test	Check out code	2026-11-26T21:17:34.2675011Z [command]/usr/bin/git config --global --add safe.directory /home/jaga1/actions-runner/_work/csc519-devops-project/csc519-devops-project
+Lint & Test	Check out code	2026-11-26T21:17:34.2717721Z [command]/usr/bin/git config --local --get remote.origin.url
+Lint & Test	Check out code	2026-11-26T21:17:34.2739072Z https://github.com/jmuthuk_ncstate/csc519-devops-project
+Lint & Test	Check out code	2026-11-26T21:17:34.2753354Z ##[group]Removing previously created refs, to avoid conflicts
+Lint & Test	Check out code	2026-11-26T21:17:34.2757688Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+Lint & Test	Check out code	2026-11-26T21:17:34.2778982Z HEAD
+Lint & Test	Check out code	2026-11-26T21:17:34.2811214Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.2813750Z [command]/usr/bin/git submodule status
+Lint & Test	Check out code	2026-11-26T21:17:34.3016269Z ##[group]Cleaning the repository
+Lint & Test	Check out code	2026-11-26T21:17:34.3022109Z [command]/usr/bin/git clean -ffdx
+Lint & Test	Check out code	2026-11-26T21:17:34.3049934Z Removing codeql-results/
+Lint & Test	Check out code	2026-11-26T21:17:34.3057757Z [command]/usr/bin/git reset --hard HEAD
+Lint & Test	Check out code	2026-11-26T21:17:34.3095545Z HEAD is now at 22b0f43 Merge 9f324cb1c542e276b57202cdd3c88054e305fdac into 704557cddde7636b667f443b6840c5724706b76d
+Lint & Test	Check out code	2026-11-26T21:17:34.3099990Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.3100787Z ##[group]Disabling automatic garbage collection
+Lint & Test	Check out code	2026-11-26T21:17:34.3105692Z [command]/usr/bin/git config --local gc.auto 0
+Lint & Test	Check out code	2026-11-26T21:17:34.3175430Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.3181310Z ##[group]Setting up auth
+Lint & Test	Check out code	2026-11-26T21:17:34.3181851Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Lint & Test	Check out code	2026-11-26T21:17:34.3214473Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Lint & Test	Check out code	2026-11-26T21:17:34.3412373Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Lint & Test	Check out code	2026-11-26T21:17:34.3433830Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Lint & Test	Check out code	2026-11-26T21:17:34.3617961Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Lint & Test	Check out code	2026-11-26T21:17:34.3652642Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Lint & Test	Check out code	2026-11-26T21:17:34.3826672Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Lint & Test	Check out code	2026-11-26T21:17:34.3857534Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.3858856Z ##[group]Fetching the repository
+Lint & Test	Check out code	2026-11-26T21:17:34.3864126Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +22b0f4361cc8d66ae81cc29b7d8b3d9e5bce097f:refs/remotes/pull/86/merge
+Lint & Test	Check out code	2026-11-26T21:17:34.6543921Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.6544529Z ##[group]Determining the checkout info
+Lint & Test	Check out code	2026-11-26T21:17:34.6545070Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.6547771Z [command]/usr/bin/git sparse-checkout disable
+Lint & Test	Check out code	2026-11-26T21:17:34.6577522Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Lint & Test	Check out code	2026-11-26T21:17:34.6601392Z ##[group]Checking out the ref
+Lint & Test	Check out code	2026-11-26T21:17:34.6602084Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/86/merge
+Lint & Test	Check out code	2026-11-26T21:17:34.6641272Z HEAD is now at 22b0f43 Merge 9f324cb1c542e276b57202cdd3c88054e305fdac into 704557cddde7636b667f443b6840c5724706b76d
+Lint & Test	Check out code	2026-11-26T21:17:34.6646398Z ##[endgroup]
+Lint & Test	Check out code	2026-11-26T21:17:34.6675874Z [command]/usr/bin/git log -1 --format=%H
+Lint & Test	Check out code	2026-11-26T21:17:34.6693262Z 22b0f4361cc8d66ae81cc29b7d8b3d9e5bce097f
+Lint & Test	Set up Node.js	∩╗┐2026-11-26T21:17:34.6907827Z ##[group]Run actions/setup-node@v4
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.6908152Z with:
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.6908356Z   node-version: 20
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.6908598Z   cache: npm
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.6908817Z   always-auth: false
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.6909050Z   check-latest: false
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.6910805Z   token: ***
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.6911019Z ##[endgroup]
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.7937338Z Found in cache @ /home/jaga1/actions-runner/_work/_tool/node/20.20.2/x64
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.7938630Z (node:73865) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.7939458Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.7940230Z ##[group]Environment details
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.0621981Z node: v20.20.2
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.0622563Z npm: 10.8.2
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.0622848Z yarn: 
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.0623710Z ##[endgroup]
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.1531493Z [command]/home/jaga1/actions-runner/_work/_tool/node/20.20.2/x64/bin/npm config get cache
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.2326891Z /home/jaga1/.npm
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.5118214Z Cache hit for: node-cache-Linux-x64-npm-001d39cc52552efebc54194d491a6fee32dea157d9c9607b17435ac7c4bbe3bf
+Lint & Test	Set up Node.js	2026-11-26T21:17:34.5181674Z (node:73865) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Lint & Test	Set up Node.js	2026-11-26T21:17:35.4803379Z Received 16823829 of 16823829 (100.0%), 20.9 MBs/sec
+Lint & Test	Set up Node.js	2026-11-26T21:17:35.4804839Z Cache Size: ~16 MB (16823829 B)
+Lint & Test	Set up Node.js	2026-11-26T21:17:35.5538952Z [command]/usr/bin/tar -xf /home/jaga1/actions-runner/_work/_temp/f30e9dba-dbba-4d36-ae1a-a4d71a5162ab/cache.tgz -P -C /home/jaga1/actions-runner/_work/csc519-devops-project/csc519-devops-project -z
+Lint & Test	Set up Node.js	2026-11-26T21:17:35.6978056Z Cache restored successfully
+Lint & Test	Set up Node.js	2026-11-26T21:17:35.7013804Z Cache restored from key: node-cache-Linux-x64-npm-001d39cc52552efebc54194d491a6fee32dea157d9c9607b17435ac7c4bbe3bf
+Lint & Test	Install dependencies	∩╗┐2026-11-26T21:17:35.7224109Z ##[group]Run npm ci
+Lint & Test	Install dependencies	2026-11-26T21:17:35.7224379Z ^[[36;1mnpm ci^[[0m
+Lint & Test	Install dependencies	2026-11-26T21:17:35.7237396Z shell: /usr/bin/bash -e {0}
+Lint & Test	Install dependencies	2026-11-26T21:17:35.7237614Z ##[endgroup]
+Lint & Test	Install dependencies	2026-11-26T21:17:36.6165182Z npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+Lint & Test	Install dependencies	2026-11-26T21:17:36.6663004Z npm warn deprecated supertest@6.3.4: Please upgrade to supertest v7.1.3+, see release notes at https://github.com/forwardemail/supertest/releases/tag/v7.1.3 - maintenance is supported by Forward Email @ https://forwardemail.net
+Lint & Test	Install dependencies	2026-11-26T21:17:36.6771053Z npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+Lint & Test	Install dependencies	2026-11-26T21:17:36.6805702Z npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+Lint & Test	Install dependencies	2026-11-26T21:17:36.7201252Z npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+Lint & Test	Install dependencies	2026-11-26T21:17:36.7238492Z npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+Lint & Test	Install dependencies	2026-11-26T21:17:36.8577245Z npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+Lint & Test	Install dependencies	2026-11-26T21:17:36.8787005Z npm warn deprecated superagent@8.1.2: Please upgrade to superagent v10.2.2+, see release notes at https://github.com/forwardemail/superagent/releases/tag/v10.2.2 - maintenance is supported by Forward Email @ https://forwardemail.net
+Lint & Test	Install dependencies	2026-11-26T21:17:37.0447655Z npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+Lint & Test	Install dependencies	2026-11-26T21:17:37.1132193Z 
+Lint & Test	Install dependencies	2026-11-26T21:17:37.1133533Z added 442 packages, and audited 443 packages in 1s
+Lint & Test	Install dependencies	2026-11-26T21:17:37.1133807Z 
+Lint & Test	Install dependencies	2026-11-26T21:17:37.1133996Z 72 packages are looking for funding
+Lint & Test	Install dependencies	2026-11-26T21:17:37.1134230Z   run `npm fund` for details
+Lint & Test	Install dependencies	2026-11-26T21:17:37.1136708Z 
+Lint & Test	Install dependencies	2026-11-26T21:17:37.1138207Z found 0 vulnerabilities
+Lint & Test	Lint (ESLint + security plugins)	∩╗┐2026-11-26T21:17:37.1314632Z ##[group]Run npm run lint
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.1314827Z ^[[36;1mnpm run lint^[[0m
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.1322268Z shell: /usr/bin/bash -e {0}
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.1322402Z ##[endgroup]
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.2123829Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.2124803Z > coffee-delivery-service@1.0.1 lint
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.2125041Z > eslint .
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.2125131Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.4458428Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.4460855Z /home/jaga1/actions-runner/_work/csc519-devops-project/csc519-devops-project/test/codeql-gate.test.js
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.4481171Z ##[warning]  11:2  warning  Found mkdirSync from package "fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.4486870Z ##[warning]  40:2  warning  Found writeFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.4487802Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.4488182Z Γ£û 2 problems (0 errors, 2 warnings)
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:17:37.4488280Z 
+Lint & Test	Run tests with coverage	∩╗┐2026-11-26T21:17:37.4595804Z ##[group]Run npm test
+Lint & Test	Run tests with coverage	2026-11-26T21:17:37.4595960Z ^[[36;1mnpm test^[[0m
+Lint & Test	Run tests with coverage	2026-11-26T21:17:37.4603312Z shell: /usr/bin/bash -e {0}
+Lint & Test	Run tests with coverage	2026-11-26T21:17:37.4603436Z ##[endgroup]
+Lint & Test	Run tests with coverage	2026-11-26T21:17:37.5304398Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:17:37.5305379Z > coffee-delivery-service@1.0.1 test
+Lint & Test	Run tests with coverage	2026-11-26T21:17:37.5305698Z > jest
+Lint & Test	Run tests with coverage	2026-11-26T21:17:37.5305769Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.2688309Z PASS test/app.test.js
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.4142188Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.4142767Z Failing: 1 CodeQL finding(s) at or above security-severity 7.0.
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.4630114Z No SARIF files found in "/tmp/codeql-gate-7dwQPw/does-not-exist". CodeQL did not produce results.
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.4839036Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.4839715Z Failing: 1 CodeQL finding(s) at or above security-severity 7.0.
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5032784Z PASS test/codeql-gate.test.js
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5173789Z ------------|---------|----------|---------|---------|-------------------
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5181637Z File        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5182139Z ------------|---------|----------|---------|---------|-------------------
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5182419Z All files   |     100 |    81.81 |     100 |     100 |                   
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5182648Z  app.js     |     100 |      100 |     100 |     100 |                   
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5182861Z  data.js    |     100 |      100 |     100 |     100 |                   
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5183069Z  metrics.js |     100 |       60 |     100 |     100 | 47                
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5183299Z ------------|---------|----------|---------|---------|-------------------
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5231561Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5239273Z Test Suites: 2 passed, 2 total
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5239747Z Tests:       10 passed, 10 total
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5239986Z Snapshots:   0 total
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5240163Z Time:        0.711 s, estimated 1 s
+Lint & Test	Run tests with coverage	2026-11-26T21:17:38.5240515Z Ran all test suites.
+Lint & Test	Post Set up Node.js	∩╗┐2026-11-26T21:17:38.6260493Z Post job cleanup.
+Lint & Test	Post Set up Node.js	2026-11-26T21:17:38.7038989Z (node:73995) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Lint & Test	Post Set up Node.js	2026-11-26T21:17:38.7039588Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Lint & Test	Post Set up Node.js	2026-11-26T21:17:38.7041127Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-001d39cc52552efebc54194d491a6fee32dea157d9c9607b17435ac7c4bbe3bf, not saving cache.
+Lint & Test	Post Check out code	∩╗┐2026-11-26T21:17:38.7157364Z Post job cleanup.
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9080712Z [command]/usr/bin/git version
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9121607Z git version 2.43.0
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9154626Z Temporarily overriding HOME='/home/jaga1/actions-runner/_work/_temp/9ba17527-f679-4cd2-88d4-71c8c8a45b43' before making global git config changes
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9155446Z Adding repository directory to the temporary git global config as a safe directory
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9159208Z [command]/usr/bin/git config --global --add safe.directory /home/jaga1/actions-runner/_work/csc519-devops-project/csc519-devops-project
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9185707Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9211725Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9400048Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9423878Z http.https://github.com/.extraheader
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9432742Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9466680Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9650099Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Lint & Test	Post Check out code	2026-11-26T21:17:38.9672604Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Lint & Test	Complete job	∩╗┐2026-11-26T21:17:38.9968446Z Cleaning up orphan processes
+Lint & Test	Complete job	2026-11-26T21:17:39.0059814Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
