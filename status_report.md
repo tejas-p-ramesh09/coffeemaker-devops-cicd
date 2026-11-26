@@ -69,3 +69,70 @@ We have kept the same three main pipeline stages and the three areas of depth fr
 The figure below is from our original project proposal. It represents the ****planned pipeline****, not an exact diagram of the current release triggers or monitoring environment. The differences are explained above.
 
 ![Original proposed CoffeeMaker CI/CD pipeline](docs/images/original-pipeline-proposal.png)
+
+---
+
+## 5. Final Progress Update — November 26, 2026
+
+This section records the progress made after the original November 18 status report. The earlier sections are preserved as a record of our progress at that time.
+
+### Release automation and deployment verification
+
+The previously outstanding release-branch workflow has been implemented and tested. The Cut Release workflow creates a `release/X.Y.Z` branch from `dev`, and the Release Tag workflow creates an annotated version tag after the release pull request is merged into `main`.
+
+We verified this process with release `v1.0.1`. The release was merged into `main` at commit `03fd238f2adef8d6416e15d6378da7d778998798`, and the annotated tag points to that commit.
+
+The [Docker Publish and staging run](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45691415217) successfully built and published the SHA-tagged image and deployed it to staging. Ansible completed the health and API smoke checks without failures.
+
+The [production deployment](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45692269299) validated the release SHA and the required earlier workflow results. The Blue-Green playbook deployed the image to the inactive Green container, checked its health, switched Nginx from Blue to Green, and verified the application after the switch.
+
+The release sequence and supporting evidence are documented in [release-flow-demo.md](docs/testing/release-flow-demo.md).
+
+### Failure testing and recovery
+
+We completed controlled fault-injection demonstrations to verify how the existing pipeline handles failures.
+
+- **CI:** A failing Jest test and an ESLint violation caused their respective checks to fail. The changes were corrected on isolated branches, and recovery runs passed. See [ci-fault-demos.md](docs/testing/ci-fault-demos.md).
+- **Security:** We tested the security gates with controlled vulnerable-dependency, hardcoded-secret, and code-pattern scenarios. These demonstrations are documented in [security-fault-demos.md](docs/testing/security-fault-demos.md).
+- **Staging:** We tested an unhealthy application deployment directly with Ansible. Validation prevented the faulty staging deployment from proceeding. This was not a GitHub Actions deployment failure. See [staging-abort-fault-demo.md](docs/testing/staging-abort-fault-demo.md).
+- **Production:** We deliberately triggered a failure after switching the Nginx upstream. The Blue-Green playbook restored the previous backend and verified its health. The deployment workflow reported failure as expected, while the recovery steps succeeded. See [blue-green-rollback-demo.md](docs/testing/blue-green-rollback-demo.md).
+- **Performance:** We demonstrated a passing k6 baseline and a deliberately failed latency threshold. The threshold-breach run exited with code 99, without failed HTTP requests. k6 remains a standalone test rather than an enforced release gate. See [k6-threshold-breach-demo.md](docs/testing/k6-threshold-breach-demo.md).
+
+Fault-injection changes were used for testing and were not included in the verified production release.
+
+### Pipeline measurements
+
+We collected workflow durations from recent GitHub Actions runs and recorded test coverage and k6 performance measurements in [measurements.md](docs/testing/measurements.md).
+
+The reported median workflow durations include:
+
+| Workflow | Median duration |
+|---|---|
+| CI | 24 seconds |
+| Security | 161 seconds |
+| Docker Publish | 49 seconds |
+| Production deployment | 45 seconds |
+
+These figures include workflow waiting time and exclude successful runs longer than 30 minutes. They describe the observed development environment, not general benchmarks of the tools.
+
+The recovered Jest run passed 10 tests across two suites, with 100% statement and line coverage and 81.81% branch coverage. Coverage is collected but is not enforced through a minimum threshold.
+
+The k6 baseline completed 1,830 requests with no failed requests and a p95 response time of 2.78 ms. These results were collected on the staging host and are not representative of external production traffic.
+
+### Team contributions
+
+**Tejas Pavular Ramesh (`tpavula`):** Worked on Ansible staging deployment and API smoke tests, implemented and verified Blue-Green production switching and automated rollback, performed staging and production failure demonstrations, contributed to the monitoring-network fix, and documented deployment evidence.
+
+**Jagadeshwar Muthukumaran (`jmuthuk`):** Worked on CI/CD workflow integration, Docker publishing, release automation and version tagging, Prometheus and Grafana monitoring, k6 performance testing, CI fault demonstrations, and pipeline measurements.
+
+**Khaden Antoine Watson (`kawatso4`):** Implemented and validated the security checks using CodeQL, `npm audit`, and Trivy, including security quality gates and controlled security fault-injection demonstrations.
+
+All three members contributed through GitHub branches, commits, pull requests, reviews, and testing.
+
+### Remaining work and limitations
+
+The implementation and main verification demonstrations are complete. The remaining submission work includes final documentation cleanup, the planned `v1.0.2` documentation-focused release, the final report, and the recorded demo video.
+
+The project retains several documented limitations: application orders are held in memory; monitoring targets staging rather than production; production deployment requires manual initiation rather than enforced second-person approval; k6 does not gate releases; and staging validation uses health and API smoke tests rather than a browser-based end-to-end suite.
+
+The updated pipeline is illustrated in [final-cicd-pipeline.png](docs/images/final-cicd-pipeline.png).
