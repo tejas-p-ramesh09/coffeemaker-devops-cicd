@@ -19,13 +19,17 @@ CoffeeMaker is a small Node.js/Express coffee-ordering API used to demonstrate a
 1. **Develop and review.** Changes are made on feature branches, submitted through pull requests, and integrated into `dev`. CI and Security check relevant pull requests and branch pushes.
 2. **Prepare a release candidate.** A `release/X.Y.Z` branch is cut from `dev`, and its version is updated in `package.json`. Pushing the branch runs CI and Security. A successful **Security push run** triggers Docker Publish, which builds an image tagged with the exact commit SHA and deploys it to staging. Release-branch images are **not** tagged `latest`.
 3. **Validate staging.** Ansible deploys the SHA-tagged image and checks application health and API behavior. A failed validation fails the staging job.
-4. **Merge the release.** After review, the release branch is merged into `main`. A successful Security push run on `main` triggers Docker Publish and staging again. Images from `main` receive both the SHA tag and `latest`. The Release Tag workflow is designed to create `vX.Y.Z` for a `main` commit associated with a `release/*` pull request.
+4. **Merge the release.** After review, the release branch is merged into `main`. A successful Security push run on `main` triggers Docker Publish and staging again. Images from `main` receive both the SHA tag and `latest`. The Release Tag workflow creates an annotated `vX.Y.Z` tag for a `main` commit associated with a merged `release/*` pull request. This process was successfully verified with `v1.0.1`.
 5. **Deploy production deliberately.** An authorized team member manually runs **Deploy to Production** from `main` with a full 40-character commit SHA. The workflow verifies successful Security, image-publishing, and staging results for that SHA before Ansible deploys to the inactive Blue/Green container and switches Nginx traffic.
 6. **Recover if necessary.** If traffic switching or post-switch validation fails, Ansible restores the previous Nginx backend and reports the deployment as failed. The workflow also supports an explicitly requested deployment of an older, previously validated `main` SHA using `allow_rollback`.
 
 Production deployment is **manual**, not an automatically enforced second-person approval. The two production application containers sit behind Nginx; only the currently selected backend receives production traffic.
 
-For branch commands, versioning, tagging, and rollback rules, see [RELEASING.md](RELEASING.md). The release-tag workflow is implemented, but an actual `release/*` → `main` tag-creation run should be verified separately before claiming that scenario has passed end to end.
+For branch commands, versioning, tagging, and rollback rules, see [RELEASING.md](RELEASING.md).
+
+The complete release process was verified with version `v1.0.1`. The Cut Release workflow created `release/1.0.1`, which passed the required checks and staging deployment. After [PR #78](https://github.com/jmuthuk_ncstate/csc519-devops-project/pull/78) was merged into `main`, the Release Tag workflow created the annotated `v1.0.1` tag for the merge commit (`03fd238`). The main-branch image also passed publishing and staging validation before a successful manual Blue-Green production deployment.
+
+Evidence: [Release Tag run](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45690961219), [main staging validation](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45691415217), and [production deployment](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45692269299).
 
 ### Workflow entry points
 
@@ -121,6 +125,10 @@ The [k6 load test](monitoring/k6/README.md) exercises coffee retrieval and order
 - [Release instructions](RELEASING.md): version bump, release branches, tags, and previously validated SHA rollback.
 - [Historical status report](status_report.md): project progress at the time of that report; some pending items were completed afterward.
 - [Original proposed pipeline diagram](docs/images/original-pipeline-proposal.png): **proposal only**, not a diagram of the final implementation.
+- [Verified v1.0.1 release flow](docs/testing/release-flow-demo.md): release branch creation, security checks, Docker publishing, staging validation, version tagging, and production deployment.
+- [k6 performance threshold demonstration](docs/testing/k6-threshold-breach-demo.md): baseline test and deliberately failed latency threshold, with recorded results and execution logs.
+- [k6 baseline log](docs/testing/evidence/k6/baseline.log) and [threshold-breach log](docs/testing/evidence/k6/breach.log): recorded performance testing output.
+- [Final implemented CI/CD pipeline](docs/images/final-cicd-pipeline.png): updated architecture showing the implemented release process, staging validation, Blue-Green deployment, rollback, monitoring, and performance testing.
 
 ## Scope and limitations
 
@@ -128,6 +136,5 @@ The [k6 load test](monitoring/k6/README.md) exercises coffee retrieval and order
 - Prometheus/Grafana monitor staging, not the production Blue-Green deployment.
 - Staging checks are automated health/API smoke tests, not a separate browser-based end-to-end test suite.
 - A successful controlled rollback proves recovery for the injected post-switch failure scenario; it does not prove uninterrupted availability for every failure mode.
-- Release tagging and any additional fault demonstrations should be reported as verified only after their corresponding GitHub Actions runs and evidence are checked.
 
 This README is a starting point. Detailed configuration, reproduction steps, and test evidence remain in the linked documents.
