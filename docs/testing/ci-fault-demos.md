@@ -1,6 +1,6 @@
 # CI Gate Fault-Injection Tests (Unit Test and Lint)
 
-**GitHub Issue:** #TBD (add the issue number before merging)
+**GitHub Issue:** [#85](https://github.com/jmuthuk_ncstate/csc519-devops-project/issues/85)
 **Workflow under test:** `.github/workflows/ci.yml` (`CI`, job `Lint & Test`)
 **Runner:** self-hosted, `[self-hosted, coffeemaker-ci]`
 **Test date:** November 26, 2026
