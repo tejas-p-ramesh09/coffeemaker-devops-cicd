@@ -24,7 +24,7 @@ The breach run sets `P95_MS=1`, a latency limit no network request can meet. The
 
 ## Procedure
 
-The staging VM host name only resolves on the VM's own network, so a teammate with VM access ran both tests **on the VM** (bash), against the staging app at `localhost:3000`, using `--network host`. The `load-test.js` used was the version on this branch.
+The staging VM host name only resolves on the VM's own network, so a teammate with VM access ran both tests **on the VM** (bash), against the staging app at `localhost:3000`, using `--network host`. The runs did not use the repository checkout. They used a local copy, `~/k6-demo/load-test.js`, created on the VM with the same contents as `monitoring/k6/load-test.js` in this PR (with the `VUS`, `HOLD` and `P95_MS` overrides).
 
 **1. Baseline run (default thresholds, expected to pass):**
 
@@ -43,12 +43,14 @@ docker run --rm -i --network host -e BASE_URL=http://localhost:3000 -e P95_MS=1 
 - Baseline: all three thresholds show a green check, and the exit code is `0`.
 - Breach: `http_req_duration` shows a red cross, k6 prints `thresholds on metrics 'http_req_duration' have been crossed`, and the exit code is `99`.
 
+Both exit codes were confirmed by the tester from the `exit code:` line printed after each run. They are not in the log files, because that line is printed after the output is piped to `tee`.
+
 ## Results
 
 | Run | Settings | Thresholds | Exit code | Evidence |
 |---|---|---|---|---|
-| Baseline | defaults (10 VUs, 1 m hold, p95 < 500 ms) | All passed: `checks` 100%, `http_req_duration` p(95) 2.78 ms, `http_req_failed` 0.00% | TBD | [baseline.log](evidence/k6/baseline.log) |
-| Breach | `P95_MS=1`, `HOLD=15s` | `http_req_duration` **crossed** (p(95) 2.56 ms against a 1 ms limit). `checks` and `http_req_failed` still passed | TBD | [breach.log](evidence/k6/breach.log) |
+| Baseline | defaults (10 VUs, 1 m hold, p95 < 500 ms) | All passed: `checks` 100%, `http_req_duration` p(95) 2.78 ms, `http_req_failed` 0.00% | `0` | [baseline.log](evidence/k6/baseline.log) |
+| Breach | `P95_MS=1`, `HOLD=15s` | `http_req_duration` **crossed** (p(95) 2.56 ms against a 1 ms limit). `checks` and `http_req_failed` still passed | `99` | [breach.log](evidence/k6/breach.log) |
 
 In the breach run only the latency threshold failed. All requests succeeded and every check passed, so the gate failed for the one threshold that was made unachievable and not for any other reason. The end of `breach.log` records the failure:
 
