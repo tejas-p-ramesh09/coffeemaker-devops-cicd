@@ -154,14 +154,15 @@ merging.
 
 - Pull requests: #86 (failing test), #88 (lint violation)
 
-| Test | Failed run | Recovered run |
+| Test | Failed run (job) | Recovered run (job) |
 |---|---|---|
-| Failing unit test | [log](evidence/ci-faults/test-failed.log), [screenshot](evidence/ci-faults/test-failed.png) | [log](evidence/ci-faults/test-recovered.log), [screenshot](evidence/ci-faults/test-recovered.png) |
-| Lint violation | [log](evidence/ci-faults/lint-failed.log), [screenshot](evidence/ci-faults/lint-failed.png) | [log](evidence/ci-faults/lint-recovered.log), [screenshot](evidence/ci-faults/lint-recovered.png) |
+| Failing unit test | [45896151090 / 140170429834](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45896151090/job/140170429834), [log](evidence/ci-faults/test-failed.log) | [45896540069 / 140171715349](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45896540069/job/140171715349), [log](evidence/ci-faults/test-recovered.log) |
+| Lint violation | [45897585750 / 140175205165](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45897585750/job/140175205165), [log](evidence/ci-faults/lint-failed.log) | [45898224977 / 140177321684](https://github.com/jmuthuk_ncstate/csc519-devops-project/actions/runs/45898224977/job/140177321684), [log](evidence/ci-faults/lint-recovered.log) |
 
 The failed logs are `gh run view --log-failed` output (failing steps only). The
 recovered logs are the full job log. Full logs remain available at the run URLs
-above, subject to GitHub's retention period.
+above, subject to GitHub's retention period. No screenshots were taken; the run
+and job IDs identify each result.
 
 ## Limitations
 
