@@ -17,7 +17,7 @@ CoffeeMaker is a small Node.js/Express coffee-ordering API used to demonstrate a
 ## Delivery pipeline
 
 1. **Develop and review.** Changes are made on feature branches, submitted through pull requests, and integrated into `dev`. CI and Security check relevant pull requests and branch pushes.
-2. **Prepare a release candidate.** A `release/X.Y.Z` branch is cut from `dev`, and its version is updated in `package.json`. Pushing the branch runs CI and Security. A successful **Security push run** triggers Docker Publish, which builds an image tagged with the exact commit SHA and deploys it to staging. Release-branch images are **not** tagged `latest`.
+2. **Prepare a release candidate.** The **Cut Release** workflow creates a `release/X.Y.Z` branch from `dev` and updates its version in `package.json` (the branch can also be created manually, see [RELEASING.md](RELEASING.md)). Pushing the branch runs CI and Security. A successful **Security push run** triggers Docker Publish, which builds an image tagged with the exact commit SHA and deploys it to staging. Release-branch images are **not** tagged `latest`.
 3. **Validate staging.** Ansible deploys the SHA-tagged image and checks application health and API behavior. A failed validation fails the staging job.
 4. **Merge the release.** After review, the release branch is merged into `main`. A successful Security push run on `main` triggers Docker Publish and staging again. Images from `main` receive both the SHA tag and `latest`. The Release Tag workflow creates an annotated `vX.Y.Z` tag for a `main` commit associated with a merged `release/*` pull request. This process was successfully verified with `v1.0.1`.
 5. **Deploy production deliberately.** An authorized team member manually runs **Deploy to Production** from `main` with a full 40-character commit SHA. The workflow verifies successful Security, image-publishing, and staging results for that SHA before Ansible deploys to the inactive Blue/Green container and switches Nginx traffic.
@@ -38,6 +38,7 @@ Evidence: [Release Tag run](https://github.com/jmuthuk_ncstate/csc519-devops-pro
 | [CI](.github/workflows/ci.yml) | Pull requests targeting `dev`, `main`, or `release/*`; pushes to `dev` or `release/*` | ESLint and Jest tests |
 | [Security](.github/workflows/security.yml) | Pull requests and pushes for `dev`, `main`, or `release/*`; weekly; manual dispatch | CodeQL, dependency audit, container and secret scanning |
 | [Docker Publish](.github/workflows/docker-publish.yml) | After a successful Security workflow from a **push** to `main` or `release/*` | Publish the scanned SHA image and deploy it to staging |
+| [Cut Release](.github/workflows/cut-release.yml) | Manual dispatch (choose a `patch`, `minor` or `major` bump) | Create `release/X.Y.Z` from `dev`, bump the version in `package.json`, and push using the `RELEASE_PAT` secret so CI and Security run on the new branch |
 | [Release Tag](.github/workflows/release-tag.yml) | Pushes to `main` | Create a version tag only when the commit is associated with a `release/*` PR |
 | [Deploy to Production](.github/workflows/deploy-production.yml) | Manual dispatch from `main` | Verify the release SHA, deploy Blue-Green, and check production health |
 | [Staging Runner Check](.github/workflows/staging-runner-check.yml) | Manual | Check staging runner prerequisites |
@@ -129,6 +130,10 @@ The [k6 load test](monitoring/k6/README.md) exercises coffee retrieval and order
 - [k6 performance threshold demonstration](docs/testing/k6-threshold-breach-demo.md): baseline test and deliberately failed latency threshold, with recorded results and execution logs.
 - [k6 baseline log](docs/testing/evidence/k6/baseline.log) and [threshold-breach log](docs/testing/evidence/k6/breach.log): recorded performance testing output.
 - [Final implemented CI/CD pipeline](docs/images/final-cicd-pipeline.png): updated architecture showing the implemented release process, staging validation, Blue-Green deployment, rollback, monitoring, and performance testing.
+- [Security gate fault demonstrations](docs/testing/security-fault-demos.md): a vulnerable dependency, a synthetic hardcoded secret, and a high-severity code pattern, each failing the Security workflow and then recovering.
+- [CI fault demonstrations](docs/testing/ci-fault-demos.md): a failing unit test and a lint violation, each failing CI and then recovering.
+- [Pipeline measurements](docs/testing/measurements.md): workflow durations, test coverage, and k6 results.
+- [Roadmap and remaining work](ROADMAP.md): project status, limitations, and future objectives.
 
 ## Scope and limitations
 
