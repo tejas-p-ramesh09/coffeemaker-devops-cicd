@@ -9,6 +9,7 @@
 - Only runs with conclusion `success` are included, so failed and cancelled runs (including the deliberate fault-injection runs) do not distort the figures.
 - **14 successful runs longer than 30 minutes were excluded as outliers** (the longest was about 14.6 hours). They are `CI`, `Security` and one `Docker Publish` run, mostly on pull requests and pushes to `dev` and `main`. The record does not say why they took so long. The pattern fits a self-hosted runner that was offline or busy while the run waited, not a slow job, but that cause has not been confirmed.
 - The **median** is the typical figure. The 90th percentile (p90) shows how often a run is held up.
+- **To reproduce:** run `gh run list --limit 300 --json databaseId,workflowName,conclusion,event,headBranch,headSha,createdAt,startedAt,updatedAt,url`, keep runs with conclusion `success`, compute `updatedAt - startedAt` per run, drop runs over 30 minutes, and take the median and 90th percentile per workflow. Results will differ as new runs are added, because the export covers only the most recent 300 runs.
 - Figures describe a small Node.js application on a single self-hosted runner. They are not a benchmark of the tools.
 
 ## Workflow durations (successful runs)
@@ -38,7 +39,7 @@ By trigger:
 ## What the numbers show
 
 - **CI is fast and Security dominates.** A typical CI run takes about 24 s, and a typical Security run takes about 2 min 41 s. Security is the slowest required check, so it sets how long a pull request waits for green checks.
-- **The p90 values are far above the medians** (CI 283 s against 24 s). The cause is queueing on one shared self-hosted runner, not slower jobs. Several runs for the same push compete for it. A second runner is the obvious scalability change and is listed as a possible improvement, not something this project implemented.
+- **The p90 values are far above the medians** (CI 283 s against 24 s). A possible explanation is queueing on one shared self-hosted runner, with several runs for the same push competing for it, rather than slower jobs. This was not confirmed (see the method notes above). A second runner is the obvious scalability change and is listed as a possible improvement, not something this project implemented.
 - **Shipping a release image to staging takes under a minute** in a normal case (Docker Publish, median 49 s). A production deployment takes about 45 s.
 - **Release Tag has a wide range** (7 s to 155 s). The sample is only five runs and the per-step timings were not checked, so the cause of the spread is not established.
 - **Cut Release took 13 s** on its one successful run (the two failures were fixed before the final verification).
@@ -72,7 +73,7 @@ From the two runs documented in [k6-threshold-breach-demo.md](k6-threshold-breac
 | Checks passed | 3,660 of 3,660 | 1,872 of 1,872 |
 | k6 exit code | 0 | 99 (threshold crossed) |
 
-Response times of a few milliseconds reflect an in-memory app on the same host as the load generator, with no network between them. They are not representative of real traffic. The breach run used a deliberately impossible 1 ms limit to demonstrate the gate, so its p(95) of 2.56 ms is not a regression.
+Response times of a few milliseconds reflect an in-memory app on the same host as the load generator, without external network latency (the traffic still uses the local network stack). They are not representative of real traffic. The breach run used a deliberately impossible 1 ms limit to demonstrate the gate, so its p(95) of 2.56 ms is not a regression.
 
 ## Limitations
 
