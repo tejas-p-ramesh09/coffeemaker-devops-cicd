@@ -1,0 +1,19 @@
+﻿Lint & Test	Lint (ESLint + security plugins)	∩╗┐2026-11-26T21:21:45.4304417Z ##[group]Run npm run lint
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.4304668Z ^[[36;1mnpm run lint^[[0m
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.4312045Z shell: /usr/bin/bash -e {0}
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.4312215Z ##[endgroup]
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.5547840Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.5549603Z > coffee-delivery-service@1.0.1 lint
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.5549909Z > eslint .
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.5550608Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.7983432Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.7984699Z /home/jaga1/actions-runner/_work/csc519-devops-project/csc519-devops-project/app.js
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8009114Z ##[error]  55:19  error  'notDefinedAnywhere' is not defined  no-undef
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8013348Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8013742Z /home/jaga1/actions-runner/_work/csc519-devops-project/csc519-devops-project/test/codeql-gate.test.js
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8014975Z ##[warning]  11:2  warning  Found mkdirSync from package "fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8015947Z ##[warning]  40:2  warning  Found writeFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8016476Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8016922Z Γ£û 3 problems (1 error, 2 warnings)
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8017030Z 
+Lint & Test	Lint (ESLint + security plugins)	2026-11-26T21:21:45.8128062Z ##[error]Process completed with exit code 1.

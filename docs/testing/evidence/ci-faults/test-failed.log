@@ -1,0 +1,62 @@
+﻿Lint & Test	Run tests with coverage	∩╗┐2026-11-26T21:09:50.5525487Z ##[group]Run npm test
+Lint & Test	Run tests with coverage	2026-11-26T21:09:50.5525664Z ^[[36;1mnpm test^[[0m
+Lint & Test	Run tests with coverage	2026-11-26T21:09:50.5532688Z shell: /usr/bin/bash -e {0}
+Lint & Test	Run tests with coverage	2026-11-26T21:09:50.5532827Z ##[endgroup]
+Lint & Test	Run tests with coverage	2026-11-26T21:09:50.6252732Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:50.6253554Z > coffee-delivery-service@1.0.1 test
+Lint & Test	Run tests with coverage	2026-11-26T21:09:50.6253783Z > jest
+Lint & Test	Run tests with coverage	2026-11-26T21:09:50.6253863Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5141217Z FAIL test/app.test.js
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5141885Z   ΓùÅ Coffee Delivery Service API ΓÇ║ GET /health ΓÇ║ should return HTTP 200 with healthy status
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5142088Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5142182Z     assert.deepStrictEqual(received, expected)
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5142328Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5142419Z     Expected value to deeply and strictly equal to:
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5142589Z       {"status": "ok"}
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5142708Z     Received:
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5142844Z       {"status": "degraded"}
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5142966Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5143019Z     Message:
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5143225Z       expected { status: 'degraded' } to deeply equal { status: 'ok' }
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5143579Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5143661Z     Difference:
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5143757Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5143827Z     - Expected
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5143999Z     + Received
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5144059Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5144111Z       Object {
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5144224Z     -   "status": "ok",
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5144400Z     +   "status": "degraded",
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5144533Z       }
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5144595Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5144688Z     ^[[0m ^[[90m 14 |^[[39m
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5145015Z      ^[[90m 15 |^[[39m 			expect(res^[[33m.^[[39mstatus)^[[33m.^[[39mto^[[33m.^[[39mequal(^[[35m200^[[39m)^[[33m;^[[39m
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5145524Z     ^[[31m^[[1m>^[[22m^[[39m^[[90m 16 |^[[39m 			expect(res^[[33m.^[[39mbody)^[[33m.^[[39mto^[[33m.^[[39mdeep^[[33m.^[[39mequal({ status^[[33m:^[[39m ^[[32m'ok'^[[39m })^[[33m;^[[39m
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5145895Z      ^[[90m    |^[[39m 			                         ^[[31m^[[1m^^[[22m^[[39m
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5146114Z      ^[[90m 17 |^[[39m 		})^[[33m;^[[39m
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5146502Z      ^[[90m 18 |^[[39m 	})^[[33m;^[[39m
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5146686Z      ^[[90m 19 |^[[39m^[[0m
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5146772Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5146868Z       at Object.equal (test/app.test.js:16:29)
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.5146992Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.6509511Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.6510050Z Failing: 1 CodeQL finding(s) at or above security-severity 7.0.
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.6978498Z No SARIF files found in "/tmp/codeql-gate-oVpDFr/does-not-exist". CodeQL did not produce results.
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7201355Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7202708Z Failing: 1 CodeQL finding(s) at or above security-severity 7.0.
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7399716Z PASS test/codeql-gate.test.js
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7523385Z ------------|---------|----------|---------|---------|-------------------
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7523784Z File        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7524050Z ------------|---------|----------|---------|---------|-------------------
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7529984Z All files   |     100 |    81.81 |     100 |     100 |                   
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7530665Z  app.js     |     100 |      100 |     100 |     100 |                   
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7531242Z  data.js    |     100 |      100 |     100 |     100 |                   
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7531474Z  metrics.js |     100 |       60 |     100 |     100 | 47                
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7531721Z ------------|---------|----------|---------|---------|-------------------
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7602364Z 
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7607786Z Test Suites: 1 failed, 1 passed, 2 total
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7608453Z Tests:       1 failed, 9 passed, 10 total
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7608907Z Snapshots:   0 total
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7609342Z Time:        0.801 s, estimated 1 s
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.7609705Z Ran all test suites.
+Lint & Test	Run tests with coverage	2026-11-26T21:09:51.8565223Z ##[error]Process completed with exit code 1.

@@ -5,16 +5,25 @@ import { check, sleep } from 'k6';
 // Staging app is published on the VM host at port 3000.
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000';
 
+// Optional overrides so the pass/fail gate can be demonstrated without editing
+// this file. Defaults reproduce the original test exactly.
+//   -e VUS=10      virtual users to ramp to
+//   -e HOLD=1m     how long to hold at VUS
+//   -e P95_MS=500  p(95) latency limit in milliseconds
+const VUS = parseInt(__ENV.VUS || '10', 10);
+const HOLD = __ENV.HOLD || '1m';
+const P95_MS = parseInt(__ENV.P95_MS || '500', 10);
+
 export const options = {
   stages: [
-    { duration: '30s', target: 10 }, // ramp up to 10 virtual users
-    { duration: '1m', target: 10 },  // hold at 10
-    { duration: '30s', target: 0 },  // ramp down
+    { duration: '30s', target: VUS }, // ramp up to VUS virtual users
+    { duration: HOLD, target: VUS },  // hold
+    { duration: '30s', target: 0 },   // ramp down
   ],
   // Thresholds ARE the pass/fail gate: breach any and k6 exits non-zero.
   thresholds: {
     http_req_failed: ['rate<0.01'],     // under 1% failed requests
-    http_req_duration: ['p(95)<500'],   // 95th percentile under 500ms
+    http_req_duration: [`p(95)<${P95_MS}`], // 95th percentile under P95_MS (default 500ms)
     checks: ['rate>0.99'],              // over 99% of checks pass
   },
 };
